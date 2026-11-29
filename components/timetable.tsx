@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { Badge } from "@/components/ui/badge";
 import { ApplyDialog, type Applicant } from "@/components/apply-dialog";
 import { PlayerBreakdown } from "@/components/player-breakdown";
 import { PlayerId } from "@/components/player-id";
@@ -64,6 +65,23 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
   const hasSpeedups = DAY_RESOURCES[day].speedups.length > 0;
   const metrics = scheduleMetrics(day, entries);
   const today = entries.filter((e) => e.day_number === day);
+  const frozen = frozenDays.includes(day);
+  const locked = today.filter((e) => e.is_locked).length;
+  // Final when the MOJ froze the day, or every position given out so far is locked.
+  const status =
+    frozen
+      ? { final: true, head: "Positions are finalised", text: "The MOJ has finalised this schedule." }
+      : today.length === 0
+        ? { final: false, head: "Positions are not locked yet", text: "Nobody is assigned yet." }
+        : locked === today.length
+          ? { final: true, head: "All assigned positions are locked 🔒", text: "These times will not move automatically. Open times can still be filled." }
+          : locked === 0
+            ? { final: false, head: "Positions are NOT locked yet", text: "Names and times shown here are tentative and can still change." }
+            : {
+                final: false,
+                head: `Only ${locked} of ${today.length} positions are locked`,
+                text: "Rows marked 🔒 Locked are set. Rows marked Tentative can still change.",
+              };
   const bySlot = new Map(today.filter((e) => e.assigned_title === title).map((e) => [e.time_slot, e]));
 
   const needle = query.trim().toLowerCase();
@@ -130,11 +148,16 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
         <Card className="text-center text-sm text-slate-400">Day {day} has no appointment titles.</Card>
       ) : (
         <>
-          <p className="text-xs text-slate-500">
-            {frozenDays.includes(day)
-              ? "This schedule has been finalised by the MOJ."
-              : "Provisional: slots are assigned automatically and times can move until locked 🔒 or finalised."}
-          </p>
+          <div
+            role="status"
+            className={cn(
+              "rounded-xl border px-4 py-3 text-sm",
+              status.final ? "border-emerald-700 bg-emerald-950/40 text-emerald-200" : "border-amber-700 bg-amber-950/40 text-amber-200",
+            )}
+          >
+            <p className="font-semibold">{status.head}</p>
+            <p className="opacity-80">{status.text}</p>
+          </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {titles.length > 1 && (
@@ -225,8 +248,10 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
                           <button type="button" aria-haspopup="dialog" className="cursor-pointer text-left font-semibold break-words hover:underline">
                             <span className="text-slate-400">{tagText(entry.alliance_tag)}</span>
                             {entry.in_game_name}
-                            {entry.is_locked && <span title="Locked"> 🔒</span>}
                           </button>
+                          <Badge tone={entry.is_locked || frozen ? "green" : "amber"} className="ml-2 align-middle">
+                            {entry.is_locked ? "🔒 Locked" : frozen ? "Final" : "Tentative"}
+                          </Badge>
                           <p className={cn("text-xs text-slate-500", !listed && "md:hidden")}>
                             {[tcText(entry), summarizeItems(entry, 3)].filter(Boolean).join(" · ")}
                           </p>
