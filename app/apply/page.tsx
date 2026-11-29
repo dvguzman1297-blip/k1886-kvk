@@ -4,6 +4,8 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { SetupNotice } from "@/components/setup-notice";
 import { formatPoints } from "@/lib/calculator";
 import { getViewer } from "@/lib/auth";
+import { troopLabel } from "@/lib/dayResources";
+import { rankScore } from "@/lib/matching";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { parseDay } from "@/lib/titles";
@@ -58,9 +60,11 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
           <ul className="flex flex-wrap gap-2">
             {mine.map((a) => (
               <li key={a.id}>
-                <Badge tone={TONE[a.status]}>
-                  Day {a.day_number} · {a.time_slot} · {a.requested_title} · {formatPoints(a.calculated_prep_points)} pts ·{" "}
-                  {a.status}
+                <Badge tone={a.time_slot ? TONE[a.status] : "green"}>
+                  Day {a.day_number} ·{" "}
+                  {a.time_slot
+                    ? `${a.time_slot} · ${a.requested_title} · ${a.troop_level ? `${troopLabel(a)} · ` : ""}${formatPoints(rankScore(a))} pts · ${a.status}`
+                    : `resources sent · ${formatPoints(a.calculated_prep_points)} pts`}
                 </Badge>
               </li>
             ))}

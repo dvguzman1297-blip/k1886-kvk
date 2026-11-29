@@ -2,18 +2,19 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { sanitizeCount, type Resources } from "@/lib/calculator";
+import type { Resources } from "@/lib/calculator";
 import { announcingChanges } from "@/lib/announce";
-import { generalShare, resourcesForDay, speedupUses } from "@/lib/dayResources";
+import { countSpeedups, isTroopLevel, isTroopMode, resourcesForDay, type SpeedupUse } from "@/lib/dayResources";
 import { startedSlots } from "@/lib/event";
 import { KINGDOM } from "@/lib/player";
 import { isPlayerId, lookupPlayer, type LookedUpPlayer, type LookupResult } from "@/lib/playerLookup";
+import { publicError } from "@/lib/publicError";
 import { makeLimiter } from "@/lib/rateLimit";
 import { TIME_SLOTS, isTimeSlot } from "@/lib/slots";
 import { runAutoAssign } from "@/lib/runAutoAssign";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { isDay, isTitleAllowed } from "@/lib/titles";
+import { hasSlots, isDay, isTitleAllowed } from "@/lib/titles";
 
 /** Typed by hand only when the lookup service cannot be reached. */
 export interface ManualDetails {
@@ -26,11 +27,17 @@ export interface ApplicationInput {
   playerId: string;
   manual: ManualDetails | null;
   day: number;
-  title: string;
+  /** Null, with no slots, on days without titles. */
+  title: string | null;
   slots: string[];
   resources: Resources;
-  /** Speedups of the day's own type. */
-  daySpeedupsMins: number;
+  /** Day 4 only: the troop level trained or promoted to, and how. */
+  troopLevel: number | null;
+  troopMode: string | null;
+  /** Speedups of each type the day counts. */
+  ownSpeedupsMins: Partial<Record<SpeedupUse, number>>;
+  /** Day 1: the player will also spend research speedups that day. */
+  researchOnDayOne: boolean;
   /** All general speedups, and what the player will use them for. */
   generalSpeedupsMins: number;
   generalSpeedupsUses: string[];
@@ -71,14 +78,28 @@ export async function findPlayer(playerId: string): Promise<FindResult> {
 }
 
 export async function submitApplication(input: ApplicationInput): Promise<SubmitResult> {
-  const slots = [...new Set(Array.isArray(input.slots) ? input.slots : [])];
+  const slotted = hasSlots(input.day);
+  const slots = slotted ? [...new Set(Array.isArray(input.slots) ? input.slots : [])] : [];
   if (!isPlayerId(input.playerId)) return fail("Enter your numeric Player ID.");
-  if (!isDay(input.day) || !isTitleAllowed(input.day, input.title)) return fail("That title is not available on this day.");
-  if (slots.length === 0 || !slots.every(isTimeSlot)) return fail("Select at least one valid time slot.");
+  if (!isDay(input.day)) return fail("Choose a prep day.");
+  if (slotted && !isTitleAllowed(input.day, input.title ?? "")) return fail("That title is not available on this day.");
+  if (slotted && (slots.length === 0 || !slots.every(isTimeSlot))) return fail("Select at least one valid time slot.");
 
-  const generalMins = sanitizeCount(input.generalSpeedupsMins);
-  const uses = speedupUses(input.generalSpeedupsUses);
-  if (generalMins > 0 && uses.length === 0) return fail("Tick what you will use your general speedups for.");
+  const troops = input.day === 4;
+  if (troops && !(isTroopLevel(input.troopLevel) && isTroopMode(input.troopMode))) {
+    return fail("Choose your troop level and whether you train, promote or both.");
+  }
+
+  // Worked out here, so the browser never supplies a counted total.
+  const speedups = countSpeedups(input.day, {
+    own: input.ownSpeedupsMins,
+    generalMins: input.generalSpeedupsMins,
+    uses: input.generalSpeedupsUses,
+    researchOnDayOne: input.researchOnDayOne,
+  });
+  if (speedups.general_speedups_mins > 0 && speedups.general_speedups_uses.length === 0) {
+    return fail("Tick what you will use your general speedups for.");
+  }
 
   const supabase = await createClient();
   const {
@@ -87,10 +108,13 @@ export async function submitApplication(input: ApplicationInput): Promise<Submit
   if (!user) return fail("Your session expired. Reload the page and submit again.");
 
   const admin = createAdminClient();
-  if (!admin) return fail("The server is missing SUPABASE_SERVICE_ROLE_KEY. Tell your admin.");
+  if (!admin) {
+    console.error("SUPABASE_SERVICE_ROLE_KEY is not set");
+    return fail("Applications are unavailable right now. Tell your admin.");
+  }
 
   const existing = await admin.from("profiles").select("player_id, verified").eq("id", user.id).maybeSingle();
-  if (existing.error) return fail(existing.error.message);
+  if (existing.error) return fail(publicError(existing.error));
   // One identity, one Player ID: otherwise earlier applications would be renamed.
   if (existing.data?.player_id && existing.data.player_id !== input.playerId) {
     return fail(
@@ -127,15 +151,10 @@ export async function submitApplication(input: ApplicationInput): Promise<Submit
     const saved = await admin
       .from("profiles")
       .upsert({ id: user.id, player_id: input.playerId, ...details }, { onConflict: "id" });
-    if (saved.error) return fail(saved.error.message);
+    if (saved.error) return fail(publicError(saved.error));
   }
 
-  // The split is worked out here, so the browser never supplies the counted total.
-  const daySpeedups = sanitizeCount(input.daySpeedupsMins);
-  const resources = resourcesForDay(input.day, {
-    ...input.resources,
-    speedups_mins: daySpeedups + generalShare(input.day, generalMins, uses),
-  });
+  const resources = resourcesForDay(input.day, { ...input.resources, speedups_mins: speedups.speedups_mins });
   const { written, error, setting, planError } = await announcingChanges(input.day, async () => {
     // Let a player change an automatically assigned application: release it, then re-plan below.
     // (Frozen days, locked slots and staff assignments are left alone.)
@@ -156,20 +175,24 @@ export async function submitApplication(input: ApplicationInput): Promise<Submit
     // Applications are written as the player, so row-level security applies.
     const { data: written, error } = await supabase.rpc("submit_application", {
       p_day: input.day,
-      p_title: input.title,
+      p_title: slotted ? input.title : null,
       p_slots: slots,
       p_resources: {
         ...resources,
-        day_speedups_mins: Math.min(daySpeedups, resources.speedups_mins),
-        general_speedups_mins: generalMins,
-        general_speedups_uses: generalMins > 0 ? uses : [],
+        ...speedups,
+        troop_level: troops ? input.troopLevel : 0,
+        troop_mode: troops ? input.troopMode : null,
       },
       p_image: input.imagePath,
     });
     // Re-plan even after a failure, to restore anything released above.
     return { written, error, setting, planError: await runAutoAssign(input.day) };
   });
-  if (error) return fail(error.message);
+  if (error) return fail(publicError(error));
+  if (!slotted) {
+    revalidatePath("/", "layout");
+    return { ok: true, message: `Saved your Day ${input.day} resources.` };
+  }
 
   const mine = await admin
     .from("appointments_schedule")

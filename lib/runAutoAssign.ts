@@ -29,7 +29,7 @@ export async function runAutoAssign(day: number): Promise<string | null> {
     for (let from = 0; ; from += PAGE_SIZE) {
       const page = await admin
         .from("prep_applications")
-        .select("id, user_id, time_slot, requested_title, calculated_prep_points, created_at, profiles!inner(player_id)")
+        .select("id, user_id, time_slot, requested_title, calculated_prep_points, troop_level, created_at, profiles!inner(player_id)")
         .eq("day_number", day)
         .neq("status", "rejected")
         .order("id")

@@ -10,17 +10,27 @@ describe("event scoring", () => {
     expect(DAYS.map((d) => tasksForDay(d).length)).toEqual([9, 17, 11, 19, 19]);
   });
 
-  it("values what it ranks on Days 1 and 2 the same as the guide", () => {
+  it("values what it ranks the same as the guide", () => {
     const names: Record<string, string> = {
       speedups_mins: "Construction speedups",
       truegold_count: "Truegold on buildings",
       tempered_truegold_count: "Tempered Truegold on buildings",
       truegold_dust_count: "Truegold Dust on research",
+      common_taming_marks: "Common Taming Mark",
+      advanced_taming_marks: "Advanced Taming Mark",
+      master_emblems_count: "Master Emblem",
+      master_manuscripts_count: "Master's Manuscript",
+      rare_hero_shards: "Rare hero shard",
+      epic_hero_shards: "Epic hero shard",
+      mythic_hero_shards: "Mythic hero shard",
+      mithril_count: "Mithril",
+      forgehammers_count: "Forgehammer",
     };
-    // Day 4 is left out on purpose: the kingdom ranks it by training speedups, which earn no event points.
-    for (const day of [1, 2] as const) {
+    for (const day of DAYS) {
       const today = tasksForDay(day);
-      for (const key of ["speedups_mins", ...DAY_RESOURCES[day]!.items]) {
+      const { speedups, items } = DAY_RESOURCES[day];
+      // Day 4 speedups are left out on purpose: the kingdom ranks by them, but they earn no event points.
+      for (const key of [...(speedups.length && day !== 4 ? ["speedups_mins"] : []), ...items.filter((item) => POINT_VALUES[item] > 0)]) {
         expect(today.find((task) => task.name === names[key])?.points, `day ${day} ${key}`).toBe(POINT_VALUES[key as keyof typeof POINT_VALUES]);
       }
     }

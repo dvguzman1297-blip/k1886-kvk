@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { calculatePrepPoints, durationToMinutes, sanitizeCount, summarizeItems, MAX_QUANTITY } from "@/lib/calculator";
+import { calculatePrepPoints, durationToMinutes, sanitizeCount, summarizeItems, MAX_QUANTITY, type ResourceKey } from "@/lib/calculator";
 import { planAssignments } from "@/lib/autoAssign";
 import { discordMessages, pingLine } from "@/lib/discord";
 import { changeMessages, diffSchedules } from "@/lib/scheduleChanges";
-import { daysToMinutes, generalShare, resourcesForDay } from "@/lib/dayResources";
+import { countSpeedups, dayPoints, daysToMinutes, generalShare, resourcesForDay } from "@/lib/dayResources";
 import { applyRange, slotRanges, toLocalTime, zoneName } from "@/lib/timeRange";
 import { applicantsForSlot, rankApplicants, requestForTitle, scheduleMetrics } from "@/lib/matching";
 import { TIME_SLOTS, adjacentSlots } from "@/lib/slots";
@@ -27,6 +27,13 @@ describe("calculator", () => {
       epic_hero_shards: 1220,
       mythic_hero_shards: 3040,
       roulette_spins: 8000,
+      master_emblems_count: 6000,
+      master_manuscripts_count: 60,
+      charm_guides_count: 0,
+      charm_designs_count: 0,
+      satin_count: 0,
+      gilded_threads_count: 0,
+      artisans_visions_count: 0,
     };
     for (const [key, points] of Object.entries(expected)) {
       expect(calculatePrepPoints({ [key]: 1 }), key).toBe(points);
@@ -67,19 +74,78 @@ describe("day forms and availability", () => {
     const all = { speedups_mins: 10, truegold_count: 1, tempered_truegold_count: 1, truegold_dust_count: 1, mithril_count: 1 };
     expect(calculatePrepPoints(resourcesForDay(1, all))).toBe(300 + 2000); // Tempered Truegold is hidden
     expect(calculatePrepPoints(resourcesForDay(2, all))).toBe(300 + 1000);
-    expect(calculatePrepPoints(resourcesForDay(4, all))).toBe(300);
+    expect(calculatePrepPoints(resourcesForDay(4, all))).toBe(300 + 40000);
     expect(calculatePrepPoints(resourcesForDay(3, all))).toBe(0);
+    const added = { common_taming_marks: 1, advanced_taming_marks: 1, master_emblems_count: 1, master_manuscripts_count: 1 };
+    expect(calculatePrepPoints(resourcesForDay(1, added))).toBe(0);
+    expect(calculatePrepPoints(resourcesForDay(2, added))).toBe(6000 + 60);
+    expect(calculatePrepPoints(resourcesForDay(3, added))).toBe(1150 + 15000 + 6000 + 60);
+    expect(calculatePrepPoints(resourcesForDay(4, added))).toBe(0);
+    expect(calculatePrepPoints(resourcesForDay(5, added))).toBe(1150 + 15000);
+    // Days as in the kingdom's prep guide.
+    const askedDays = (key: ResourceKey) => [1, 2, 3, 4, 5].filter((day) => resourcesForDay(day, { [key]: 1 })[key] > 0);
+    for (const key of ["rare_hero_shards", "epic_hero_shards", "mythic_hero_shards"] as const) {
+      expect(askedDays(key), key).toEqual([2, 3]);
+    }
+    expect(askedDays("mithril_count")).toEqual([4, 5]);
+    expect(askedDays("forgehammers_count")).toEqual([4, 5]);
+    for (const key of ["charm_guides_count", "charm_designs_count"] as const) expect(askedDays(key), key).toEqual([1, 3, 4]);
+    for (const key of ["satin_count", "gilded_threads_count", "artisans_visions_count"] as const) {
+      expect(askedDays(key), key).toEqual([5]);
+    }
   });
 
   it("splits general speedups between the ticked uses", () => {
     const all = ["construction", "research", "training"];
     for (const day of [1, 2, 4]) expect(generalShare(day, 3000, all)).toBe(1000);
+    expect(generalShare(1, 3000, all, true)).toBe(2000); // construction and research both on Day 1
+    expect(generalShare(5, 3000, all)).toBe(3000);
     expect(generalShare(2, 3000, ["research"])).toBe(3000);
     expect(generalShare(1, 3000, ["research"])).toBe(0);
     expect(generalShare(1, 101, ["construction", "training"])).toBe(50);
     expect(generalShare(1, 3000, ["construction", "construction", "bogus"])).toBe(3000);
     expect(generalShare(1, 3000, [])).toBe(0);
     expect(generalShare(3, 3000, all)).toBe(0);
+  });
+
+  it("counts research speedups on Day 1 only when the player opts in", () => {
+    const input = { own: { construction: 100, research: 500, training: 7 }, generalMins: 3000, uses: ["research"] };
+    expect(countSpeedups(1, input)).toMatchObject({ speedups_mins: 100, day_speedups_mins: 100, research_speedups_mins: 0 });
+    expect(countSpeedups(1, { ...input, researchOnDayOne: true })).toMatchObject({
+      speedups_mins: 3600,
+      day_speedups_mins: 600,
+      research_speedups_mins: 3500,
+    });
+    expect(countSpeedups(2, { ...input, researchOnDayOne: true })).toMatchObject({ speedups_mins: 3500, research_speedups_mins: 0 });
+    expect(countSpeedups(3, input)).toEqual({
+      speedups_mins: 0,
+      day_speedups_mins: 0,
+      general_speedups_mins: 0,
+      general_speedups_uses: [],
+      research_speedups_mins: 0,
+    });
+  });
+
+  it("ranks Day 4 by speedups times troop level, ignoring other items", () => {
+    const all = { speedups_mins: 10, mithril_count: 5, forgehammers_count: 5 };
+    expect(dayPoints(4, all)).toBe(300);
+    expect(dayPoints(5, all)).toBe(300 + 200_000 + 20_000);
+
+    const app = (id: string, troop_level: number, calculated_prep_points: number) => ({
+      id,
+      player: id,
+      time_slot: "02:00",
+      requested_title: "Noble Advisor",
+      troop_level,
+      calculated_prep_points,
+      created_at: "2026-01-01",
+    });
+    // 20 days at Lv 10, 30 days at Lv 8, 20 days at Lv 8, and a token entry at Lv 11.
+    const apps = [app("lv10", 10, 20), app("lv8-more", 8, 30), app("lv8", 8, 20), app("lv11-token", 11, 1)];
+    expect(rankApplicants(apps).map((a) => a.id)).toEqual(["lv8-more", "lv10", "lv8", "lv11-token"]);
+    // Two titles in the window, so the two highest scores get it.
+    const plan = planAssignments(4, apps, []).filter((a) => a.time_slot === "02:00");
+    expect(plan.map((a) => a.application_id).sort()).toEqual(["lv10", "lv8-more"]);
   });
 
   it("reads speedups typed in days", () => {
@@ -181,7 +247,7 @@ describe("automatic assignment", () => {
   });
 
   it("does nothing on days without titles", () => {
-    expect(planAssignments(3, ask("a", 1, ["02:00"]), [])).toEqual([]);
+    expect(planAssignments(6, ask("a", 1, ["02:00"]), [])).toEqual([]);
   });
 });
 

@@ -38,8 +38,9 @@ Next.js 16 (App Router) · TypeScript · Supabase · Tailwind CSS 4 with shadcn-
 | ---- | ------------ | ------------------------------ |
 | 1    | Construction | Chief Minister                 |
 | 2    | Research     | Chief Minister                 |
+| 3    | Pet Training | none (resources only)          |
 | 4    | Training     | Chief Minister, Noble Advisor  |
-| 3, 5 | —            | none                           |
+| 5    | Power Boost  | none (resources only)          |
 
 - One holder per title per 30-minute window, and one title per player per window (enforced by the database).
 - A player **may** hold several different windows on one day. The Command Center marks who already has one.
@@ -70,16 +71,21 @@ and copy Discord messages. Roles are granted in the SQL Editor; there is no scre
 
 | Day | Speedups (entered in days) | Items                         |
 | --- | -------------------------- | ----------------------------- |
-| 1   | General + Construction     | Truegold                      |
-| 2   | General + Research         | Truegold Dust                 |
-| 4   | General + Training         | none                          |
+| 1   | General + Construction, plus Research if the player opts in | Truegold, Charm materials |
+| 2   | General + Research | Truegold Dust, hero shards, Master Emblems and Manuscripts |
+| 3   | none | Taming Marks, hero shards, Master Emblems and Manuscripts, Charm materials |
+| 4   | General + Training | Troop level and train/promote; Mithril, Forgehammers and Charm materials (not ranked) |
+| 5   | General + Construction, Research, Training | Truegold, Truegold Dust, Mithril, Forgehammers, Gear materials, Taming Marks |
 
 Players tick what their general speedups are for (construction, research, training). The amount is split evenly
-between the ticked uses, and a day counts only its own type's share.
+between the ticked uses, and a day counts the shares of the types it takes.
+
+Governor Charm materials (Charm Guide, Charm Design) and Gear materials (Satin, Gilded Threads, Artisan's Vision)
+are shown to staff but add no points: the score they give depends on the level upgraded. Pet advancement is not collected.
 
 Tempered Truegold is hidden until the kingdom unlocks it.
 
-Gold, gear, pet and hero items are not collected. To change the mapping, edit **both**
+Gold, widgets and Roulette spins are not collected. To change the mapping, edit **both**
 `lib/dayResources.ts` and `guard_application()` in the SQL.
 
 To change title routing, edit **both** `lib/titles.ts` and `title_allowed()` in the SQL.
@@ -102,6 +108,14 @@ details by hand and the Command Center marks them **ID not checked**.
 The images in `public/icons/` are Kingshot item artwork, owned by Century Games and copied from kingshot.net.
 This project has no licence for them. Remove them if the owner asks; `components/resource-icon.tsx` maps
 each item to its file.
+
+## Security
+
+- All database access is parameterized (Supabase client and typed SQL functions). The SQL builds no statements from text.
+- Row-level security decides who reads and writes what. The browser holds only the anon key; the service_role key
+  stays on the server.
+- Security headers are set in `next.config.ts`. A new outside script, image host or API must be added to the policy there.
+- Database errors are logged on the server and replaced with a general message (`lib/publicError.ts`).
 
 ## Limits
 
@@ -137,7 +151,8 @@ The logo is `public/logo.png`, with `app/icon.png` and `app/apple-icon.png` as b
 
 - The daily guide and point table come from `lib/scoring.ts`; ranking uses `lib/calculator.ts`.
 - Day 1 ranks construction and general speedups and Truegold. Day 2 ranks research and general speedups and Truegold Dust.
-- Day 4 ranks training and general speedups (the kingdom's rule). Speedups earn no event points that day.
+- Day 4 ranks by training and general speedups multiplied by troop level (the level trained or promoted to).
+  Mithril, Forgehammers and Charm materials are shown to staff only.
 
 ## Discord
 

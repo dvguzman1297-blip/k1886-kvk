@@ -2,11 +2,11 @@
 
 import { PlayerBreakdown } from "@/components/player-breakdown";
 import { RESOURCE_LABELS, formatPoints, pointBreakdown, speedupSummary } from "@/lib/calculator";
-import { DAY_RESOURCES } from "@/lib/dayResources";
+import { DAY_RESOURCES, dayTypes } from "@/lib/dayResources";
 import { rankApplicants } from "@/lib/matching";
 import { tagText, tcText } from "@/lib/player";
 import { slotRanges } from "@/lib/timeRange";
-import type { Day } from "@/lib/titles";
+import { hasSlots, type Day } from "@/lib/titles";
 import type { ApplicationWithProfile, Appointment } from "@/lib/types";
 
 interface Props {
@@ -22,9 +22,9 @@ export function PlayerPane({ day, applications, appointments, onClose }: Props) 
   // Requests can differ in what they declare (CM vs NA); show the highest-scoring one.
   const best = rankApplicants(applications)[0];
   const player = best.profiles;
-  const requested = slotRanges(applications.filter((a) => a.status !== "rejected").map((a) => a.time_slot));
+  const requested = slotRanges(applications.filter((a) => a.status !== "rejected" && a.time_slot).map((a) => a.time_slot));
   const items = pointBreakdown(best).filter((r) => r.key !== "speedups_mins");
-  const dayType = DAY_RESOURCES[day]?.speedup;
+  const speedupTypes = DAY_RESOURCES[day].speedups;
 
   return (
     <PlayerBreakdown
@@ -47,10 +47,8 @@ export function PlayerPane({ day, applications, appointments, onClose }: Props) 
       {items.length > 0 && (
         <p>Has {items.map((r) => `${RESOURCE_LABELS[r.key].short} ${formatPoints(r.quantity)}`).join(" · ")}</p>
       )}
-      <p>
-        Speedups: {speedupSummary(best, dayType ?? "")}
-      </p>
-      <p>Requested time: {requested.length ? `${requested.join(", ")} UTC` : "none"}</p>
+      {speedupTypes.length > 0 && <p>Speedups: {speedupSummary(best, dayTypes(day, Boolean(best.research_speedups_mins)))}</p>}
+      {hasSlots(day) && <p>Requested time: {requested.length ? `${requested.join(", ")} UTC` : "none"}</p>}
       {appointments.map((a) => (
         <p key={a.id} className="text-emerald-300">
           Assigned {a.assigned_title} at {a.time_slot} UTC

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AutoPanel } from "./auto-panel";
+import { Declarations } from "./declarations";
 import { DiscordPanel } from "./discord-panel";
 import { Scheduler } from "./scheduler";
 import { AutoRefresh } from "@/components/auto-refresh";
@@ -62,7 +63,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </div>
       <DayTabs basePath="/admin" active={day} />
       {DAY_CONFIG[day].titles.length === 0 ? (
-        <Card className="text-sm text-slate-400">Day {day} has no appointment titles.</Card>
+        <Declarations key={day} day={day} applications={applications} />
       ) : (
         <>
           <AutoPanel day={day} enabled={setting.data?.auto_assign ?? true} />

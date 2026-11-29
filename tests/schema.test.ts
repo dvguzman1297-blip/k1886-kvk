@@ -5,9 +5,9 @@
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
-import { POINT_VALUES, RESOURCE_KEYS, calculatePrepPoints } from "@/lib/calculator";
-import { DAYS, TITLES, isTitleAllowed } from "@/lib/titles";
-import { resourcesForDay } from "@/lib/dayResources";
+import { POINT_VALUES, RESOURCE_KEYS } from "@/lib/calculator";
+import { DAYS, TITLES, hasSlots, isTitleAllowed } from "@/lib/titles";
+import { dayPoints, resourcesForDay } from "@/lib/dayResources";
 
 const STUBS = `
   create role anon nologin;
@@ -93,17 +93,57 @@ describe("parity with TypeScript", () => {
   it("keeps and scores the same resources per day as the TypeScript", async () => {
     // A different quantity per field catches swapped multipliers.
     const all = Object.fromEntries(RESOURCE_KEYS.map((k, i) => [k, i + 3]));
-    for (const day of [1, 2, 4]) {
-      await submit(ALICE, day, day === 4 ? "Noble Advisor" : "Chief Minister", ["10:00"], all);
+    for (const day of DAYS) {
+      const slotted = hasSlots(day);
+      await submit(ALICE, day, day === 4 ? "Noble Advisor" : "Chief Minister", slotted ? ["10:00"] : [], all);
       const { rows } = await db.query<Record<string, string>>(
-        `select * from "kvk-1886".prep_applications where user_id = $1 and day_number = $2 and time_slot = '10:00'`,
-        [ALICE, day],
+        `select * from "kvk-1886".prep_applications
+          where user_id = $1 and day_number = $2 and time_slot is not distinct from $3`,
+        [ALICE, day, slotted ? "10:00" : null],
       );
       const expected = resourcesForDay(day, all);
       for (const key of RESOURCE_KEYS) expect(Number(rows[0][key]), `day ${day} ${key}`).toBe(expected[key]);
-      expect(Number(rows[0].calculated_prep_points)).toBe(calculatePrepPoints(expected));
+      expect(Number(rows[0].calculated_prep_points)).toBe(dayPoints(day, expected));
     }
-    expect(Object.keys(POINT_VALUES)).toHaveLength(13);
+    expect(Object.keys(POINT_VALUES)).toHaveLength(20);
+  });
+
+  it("keeps one untitled, slotless declaration per player on days without titles", async () => {
+    const rows = async () =>
+      (
+        await db.query(
+          `select requested_title as title, time_slot as slot, master_emblems_count::int as emblems
+             from "kvk-1886".prep_applications where user_id = $1 and day_number = 3`,
+          [BOB],
+        )
+      ).rows;
+    await submit(BOB, 3, "Chief Minister", ["01:00"], { master_emblems_count: 1 });
+    await submit(BOB, 3, "Chief Minister", [], { master_emblems_count: 2 });
+    expect(await rows()).toEqual([{ title: null, slot: null, emblems: 2 }]);
+    const waiting = await db.query(`select 1 from "kvk-1886".get_public_waiting() where day_number = 3`);
+    expect(waiting.rows).toHaveLength(0);
+    await expect(
+      assign(MOJ, (await db.query<{ id: string }>(`select id from "kvk-1886".prep_applications where user_id = $1 and day_number = 3`, [BOB])).rows[0].id, "01:00"),
+    ).rejects.toThrow(/appt_title_for_day/);
+  });
+
+  it("keeps troop level and mode on Day 4 only, within range", async () => {
+    const read = async (day: number) =>
+      (
+        await db.query(
+          `select troop_level as level, troop_mode as mode from "kvk-1886".prep_applications
+            where user_id = $1 and day_number = $2 and time_slot = '15:00'`,
+          [MOJ, day],
+        )
+      ).rows[0];
+    const troops = { troop_level: 10, troop_mode: "promote" };
+    await submit(MOJ, 4, "Chief Minister", ["15:00"], troops);
+    await submit(MOJ, 1, "Chief Minister", ["15:00"], troops);
+    expect(await read(4)).toEqual({ level: 10, mode: "promote" });
+    expect(await read(1)).toEqual({ level: 0, mode: null });
+    await expect(submit(MOJ, 4, "Chief Minister", ["15:30"], { troop_level: 12 })).rejects.toThrow(/prep_troop_level_check/);
+    await expect(submit(MOJ, 4, "Chief Minister", ["15:30"], { troop_mode: "x" })).rejects.toThrow(/prep_troop_mode_check/);
+    await db.query(`delete from "kvk-1886".prep_applications where user_id = $1`, [MOJ]);
   });
 
   it("rejects a day speedup share larger than the total", async () => {
@@ -179,6 +219,38 @@ describe("player permissions", () => {
     await expect(as(null, `select * from "kvk-1886".profiles`)).rejects.toThrow(/permission denied/);
   });
 
+  it("treats injection text as plain data", async () => {
+    const attack = `'; drop table "kvk-1886".profiles; --`;
+    await expect(submit(ALICE, 1, attack, ["00:00"], {})).rejects.toThrow(/violates check constraint/);
+    await expect(submit(ALICE, 1, "Chief Minister", [attack], {})).rejects.toThrow(/time_slot/);
+    await expect(submit(ALICE, 1, "Chief Minister", ["00:00"], { speedups_mins: "1; delete from x" })).rejects.toThrow(/bigint/);
+    expect((await db.query(`select 1 from "kvk-1886".profiles`)).rows).toHaveLength(3);
+  });
+
+  it("ignores a forged submission time", async () => {
+    await as(
+      ALICE,
+      `insert into "kvk-1886".prep_applications (user_id, day_number, time_slot, requested_title, created_at)
+       values ($1, 2, '22:00', 'Chief Minister', '2000-01-01')`,
+      [ALICE],
+    );
+    await as(ALICE, `update "kvk-1886".prep_applications set created_at = '2000-01-01' where time_slot = '22:00'`);
+    const { rows } = await db.query(
+      `select created_at > now() - interval '1 hour' as recent from "kvk-1886".prep_applications where time_slot = '22:00'`,
+    );
+    expect(rows).toEqual([{ recent: true }]);
+  });
+
+  it("keeps appointment rows, with their account ids, from other people", async () => {
+    await expect(as(null, `select * from "kvk-1886".appointments_schedule`)).rejects.toThrow(/permission denied/);
+    const id = await appId(ALICE, 4, "02:30");
+    await assign(MOJ, id, "23:30");
+    const read = async (user: string) =>
+      (await as(user, `select 1 from "kvk-1886".appointments_schedule where application_id = $1`, [id])).rows.length;
+    expect([await read(ALICE), await read(BOB), await read(MOJ)]).toEqual([1, 0, 1]);
+    await as(MOJ, `delete from "kvk-1886".appointments_schedule where application_id = $1`, [id]);
+  });
+
   it("replaces pending choices on resubmit, per day and title", async () => {
     expect((await submit(ALICE, 2, "Chief Minister", ["01:00", "01:30"], {})).rows[0].n).toBe(2);
     expect((await submit(ALICE, 2, "Chief Minister", ["05:00", "05:00"], {})).rows[0].n).toBe(1);
@@ -188,6 +260,7 @@ describe("player permissions", () => {
 
   it("keeps screenshots inside the player's own folder", async () => {
     await expect(submit(ALICE, 2, "Chief Minister", ["06:00"], {}, `${BOB}/x.png`)).rejects.toThrow(/own folder/);
+    await expect(submit(ALICE, 2, "Chief Minister", ["06:00"], {}, `${ALICE}/../${BOB}/x.png`)).rejects.toThrow(/own folder/);
     const insert = `insert into storage.objects (bucket_id, name) values ('kvk-1886-verification', $1)`;
     await as(ALICE, insert, [`${ALICE}/ok.png`]);
     await expect(as(ALICE, insert, [`${BOB}/bad.png`])).rejects.toThrow(/row-level security/);

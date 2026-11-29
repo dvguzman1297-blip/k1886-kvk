@@ -5,6 +5,7 @@ import { announcingChanges } from "@/lib/announce";
 import { getViewer } from "@/lib/auth";
 import { discordMessages } from "@/lib/discord";
 import { postToDiscord } from "@/lib/discordWebhook";
+import { publicError } from "@/lib/publicError";
 import { runAutoAssign } from "@/lib/runAutoAssign";
 import { isTimeSlot } from "@/lib/slots";
 import { VERIFICATION_BUCKET } from "@/lib/supabase/config";
@@ -29,7 +30,7 @@ function finish(error: { message: string; code?: string } | null, changed = 1): 
     if (error.code === "23505") {
       return { ok: false, error: "Conflict: this title is taken, or the player already holds a title in that window." };
     }
-    return { ok: false, error: error.message };
+    return { ok: false, error: publicError(error) };
   }
   return changed ? { ok: true } : { ok: false, error: "Nothing changed. Refresh and try again." };
 }
@@ -123,14 +124,14 @@ export async function postScheduleToDiscord(day: number): Promise<ActionResult> 
   const supabase = await managerClient();
   if (!supabase) return DENIED;
   const appointments = await supabase.from("appointments_schedule").select("application_id, time_slot, assigned_title").eq("day_number", day);
-  if (appointments.error) return { ok: false, error: appointments.error.message };
+  if (appointments.error) return { ok: false, error: publicError(appointments.error) };
   if (appointments.data.length === 0) return { ok: false, error: "Nobody is assigned on this day yet." };
 
   const applications = await supabase
     .from("prep_applications")
     .select("id, profiles!inner(in_game_name, alliance_tag)")
     .in("id", appointments.data.map((a) => a.application_id));
-  if (applications.error) return { ok: false, error: applications.error.message };
+  if (applications.error) return { ok: false, error: publicError(applications.error) };
   type Row = { id: string; profiles: { in_game_name: string; alliance_tag: string } };
   const players = new Map((applications.data as unknown as Row[]).map((a) => [a.id, a.profiles]));
   const lines = appointments.data.flatMap((a) => {
@@ -148,5 +149,5 @@ export async function getScreenshotUrl(path: string): Promise<{ url?: string; er
   const supabase = await managerClient();
   if (!supabase) return { error: "Not allowed." };
   const { data, error } = await supabase.storage.from(VERIFICATION_BUCKET).createSignedUrl(path, 300);
-  return error ? { error: error.message } : { url: data.signedUrl };
+  return error ? { error: publicError(error) } : { url: data.signedUrl };
 }

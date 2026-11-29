@@ -2,13 +2,21 @@ import { titlesForDay } from "@/lib/titles";
 import { TIME_SLOTS, adjacentSlots } from "@/lib/slots";
 import type { ApplicationWithProfile, Appointment, ScheduleEntry } from "@/lib/types";
 
-/** Highest point potential first; earlier submission breaks ties. */
-export function rankApplicants<T extends { calculated_prep_points: number; created_at: string }>(
+/**
+ * What applicants are compared by. Troop level is only set on Day 4, where the score is the
+ * speedup points multiplied by that level; elsewhere this is just the points.
+ */
+export function rankScore(app: { calculated_prep_points: number; troop_level?: number }): number {
+  return app.calculated_prep_points * (app.troop_level || 1);
+}
+
+/** Highest rank score first; earlier submission breaks ties. */
+export function rankApplicants<T extends { calculated_prep_points: number; troop_level?: number; created_at: string }>(
   applications: readonly T[],
 ): T[] {
   return [...applications].sort(
     (a, b) =>
-      b.calculated_prep_points - a.calculated_prep_points || a.created_at.localeCompare(b.created_at),
+      rankScore(b) - rankScore(a) || a.created_at.localeCompare(b.created_at),
   );
 }
 

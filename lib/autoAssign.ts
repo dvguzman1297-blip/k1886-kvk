@@ -1,7 +1,8 @@
 /**
  * Automatic appointment planning for one prep day.
  *
- * - Players are seated in order of projected points (earliest submission breaks ties).
+ * - Players are seated in order of rank score: projected points, on Day 4 multiplied by troop
+ *   level (earliest submission breaks ties).
  * - One appointment per player per day.
  * - Fixed appointments (locked, placed by staff, or already started) are never moved.
  * - First, players get the windows they asked for, earliest first. A higher-ranked player is moved
@@ -11,6 +12,7 @@
  *   free windows first). Whoever is still left at the end of the day waits.
  * - On Day 4 the requested title is preferred; the other is used when that fills more windows.
  */
+import { rankScore } from "@/lib/matching";
 import { TIME_SLOTS } from "@/lib/slots";
 import { isTitleAllowed, titlesForDay, type Title } from "@/lib/titles";
 
@@ -21,6 +23,7 @@ export interface Request {
   time_slot: string;
   requested_title: string;
   calculated_prep_points: number;
+  troop_level?: number;
   created_at: string;
 }
 
@@ -63,7 +66,7 @@ export function planAssignments(day: number, requests: readonly Request[], fixed
   const ranked = [...players.entries()]
     .map(([player, list]) => ({
       player,
-      points: Math.max(...list.map((r) => r.calculated_prep_points)),
+      points: Math.max(...list.map(rankScore)),
       since: list.map((r) => r.created_at).sort()[0],
       list,
       first: Math.min(...list.map((r) => position(r.time_slot))),
@@ -75,7 +78,7 @@ export function planAssignments(day: number, requests: readonly Request[], fixed
     const seats: Seat[] = [];
     for (const slot of new Set(list.map((r) => r.time_slot))) {
       if (position(slot) < openFrom) continue;
-      const here = list.filter((r) => r.time_slot === slot).sort((a, b) => b.calculated_prep_points - a.calculated_prep_points);
+      const here = list.filter((r) => r.time_slot === slot).sort((a, b) => rankScore(b) - rankScore(a));
       for (const title of titles) {
         const key = `${slot}|${title}`;
         if (taken.has(key)) continue;
@@ -113,7 +116,7 @@ export function planAssignments(day: number, requests: readonly Request[], fixed
     const best = [...list].sort(
       (a, b) =>
         Number(b.requested_title === title) - Number(a.requested_title === title) ||
-        b.calculated_prep_points - a.calculated_prep_points ||
+        rankScore(b) - rankScore(a) ||
         a.time_slot.localeCompare(b.time_slot),
     )[0];
     return { key: `${slot}|${title}`, slot, title, application_id: best.id, preferred: best.requested_title === title };

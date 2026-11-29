@@ -1,31 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { Fragment, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { submitApplication } from "./actions";
 import { EMPTY_MANUAL, PlayerCard, manualDetails, type PlayerState } from "./player-card";
 import { SlotPicker } from "./slot-picker";
 import { ResourceIcon, type IconName } from "@/components/resource-icon";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { POINT_VALUES, RESOURCE_LABELS, calculatePrepPoints, formatDuration, formatPoints, type ResourceKey } from "@/lib/calculator";
+import { Field, Select } from "@/components/ui/form";
+import { POINT_VALUES, RESOURCE_GROUPS, RESOURCE_LABELS, formatDuration, formatPoints, type ResourceKey } from "@/lib/calculator";
 import {
   DAY_RESOURCES,
   SPEEDUP_USES,
+  TROOP_LEVELS,
+  TROOP_MODES,
+  TROOP_MODE_NAMES,
+  countSpeedups,
+  dayPoints,
+  dayTypes,
   daysToMinutes,
-  generalShare,
+  isRanked,
   resourcesForDay,
   type SpeedupUse,
+  type TroopMode,
 } from "@/lib/dayResources";
+import { rankScore } from "@/lib/matching";
 import { createClient } from "@/lib/supabase/client";
 import { VERIFICATION_BUCKET } from "@/lib/supabase/config";
 import { slotRanges } from "@/lib/timeRange";
-import { DAYS, DAY_CONFIG, titlesForDay, type Day, type Title } from "@/lib/titles";
+import { DAYS, DAY_CONFIG, hasSlots, titlesForDay, type Day, type Title } from "@/lib/titles";
 import type { Profile } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
-const APPOINTMENT_DAYS = DAYS.filter((d) => DAY_CONFIG[d].titles.length > 0);
+const SPEEDUP_NAMES: Record<SpeedupUse, string> = { construction: "Construction", research: "Research", training: "Training" };
 
 /**
  * Players never see a sign-in: the first submission creates an anonymous Supabase
@@ -68,12 +77,15 @@ export function ApplyForm({
       : null,
     manual: null,
   }));
-  const [day, setDay] = useState<Day>(APPOINTMENT_DAYS.includes(initialDay) ? initialDay : 1);
+  const [day, setDay] = useState<Day>(initialDay);
   const [chosenTitle, setTitle] = useState<Title>("Chief Minister");
   const [slots, setSlots] = useState<Set<string>>(new Set());
   const [step, setStep] = useState<1 | 2>(1);
   const [general, setGeneral] = useState("");
-  const [daySpeed, setDaySpeed] = useState("");
+  const [ownSpeed, setOwnSpeed] = useState<Partial<Record<SpeedupUse, string>>>({});
+  const [researchOnDayOne, setResearchOnDayOne] = useState(false);
+  const [troopLevel, setTroopLevel] = useState<number | null>(null);
+  const [troopMode, setTroopMode] = useState<TroopMode | null>(null);
   // About the player, not the day, so it survives switching days.
   const [uses, setUses] = useState<SpeedupUse[]>([]);
   const [items, setItems] = useState<Partial<Record<ResourceKey, string>>>({});
@@ -85,17 +97,18 @@ export function ApplyForm({
   const inDialog = Boolean(onClose);
 
   const titles = titlesForDay(day);
-  const title = titles.includes(chosenTitle) ? chosenTitle : titles[0]!;
-  const config = DAY_RESOURCES[day]!;
-  const daySpeedIcon = config.speedup.toLowerCase() as IconName;
+  /** False on days without titles: only the resources are sent. */
+  const slotted = hasSlots(day);
+  const title = titles.includes(chosenTitle) ? chosenTitle : (titles[0] ?? null);
+  const config = DAY_RESOURCES[day];
+  const types = dayTypes(day, researchOnDayOne);
 
-  const generalMins = daysToMinutes(general);
-  const countedGeneral = generalShare(day, generalMins, uses);
-  const resources = useMemo(
-    () => resourcesForDay(day, { ...items, speedups_mins: countedGeneral + daysToMinutes(daySpeed) }),
-    [day, items, countedGeneral, daySpeed],
-  );
-  const points = calculatePrepPoints(resources);
+  const generalMins = types.length ? daysToMinutes(general) : 0;
+  const ownMins = Object.fromEntries(SPEEDUP_USES.map((use) => [use, daysToMinutes(ownSpeed[use])]));
+  const speedups = countSpeedups(day, { own: ownMins, generalMins, uses, researchOnDayOne });
+  const countedGeneral = speedups.speedups_mins - speedups.day_speedups_mins;
+  const resources = resourcesForDay(day, { ...items, speedups_mins: speedups.speedups_mins });
+  const points = dayPoints(day, resources);
 
   /** What still blocks step 1, if anything. */
   function missingInfo(): string | null {
@@ -105,6 +118,7 @@ export function ApplyForm({
     } else if (!player.found) {
       return "Enter your Player ID and wait for your name to appear.";
     }
+    if (day === 4 && (!troopLevel || !troopMode)) return "Choose your troop level and whether you train, promote or both.";
     if (generalMins > 0 && uses.length === 0) return "Tick what you will use your general speedups for.";
     if (file && (!IMAGE_TYPES[file.type] || file.size > MAX_IMAGE_BYTES)) {
       return "Screenshot must be a PNG, JPEG or WebP up to 5 MB.";
@@ -121,7 +135,7 @@ export function ApplyForm({
 
   function pickDay(next: Day) {
     setDay(next);
-    setDaySpeed("");
+    setOwnSpeed({});
     setSlots(new Set());
     setError(null);
   }
@@ -134,9 +148,9 @@ export function ApplyForm({
       setStep(1);
       return setError(missing);
     }
-    if (step === 1) return goTo(2);
+    if (step === 1 && slotted) return goTo(2);
     if (!enabled) return;
-    if (slots.size === 0) return setError("Select at least one time slot.");
+    if (slotted && slots.size === 0) return setError("Select at least one time slot.");
 
     startTransition(async () => {
       try {
@@ -153,9 +167,12 @@ export function ApplyForm({
           manual: manualDetails(player),
           day,
           title,
-          slots: [...slots],
+          slots: slotted ? [...slots] : [],
           resources,
-          daySpeedupsMins: daysToMinutes(daySpeed),
+          ownSpeedupsMins: ownMins,
+          researchOnDayOne,
+          troopLevel,
+          troopMode,
           generalSpeedupsMins: generalMins,
           generalSpeedupsUses: uses,
           imagePath,
@@ -225,9 +242,12 @@ export function ApplyForm({
       <header className="shrink-0 border-b border-slate-800 px-4 pt-4 pb-3 sm:px-6">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg leading-tight font-semibold text-slate-50">Apply for {title}</h2>
+            <h2 className="text-lg leading-tight font-semibold text-slate-50">
+              {title ? `Apply for ${title}` : `Day ${day} resources`}
+            </h2>
             <p className="mt-0.5 text-sm text-slate-400">
-              Day {day} · {DAY_CONFIG[day].focus} · {DAY_CONFIG[day].buff} buff
+              Day {day} · {DAY_CONFIG[day].focus}
+              {DAY_CONFIG[day].buff && ` · ${DAY_CONFIG[day].buff} buff`}
             </p>
           </div>
           {onClose && (
@@ -243,7 +263,7 @@ export function ApplyForm({
             </button>
           )}
         </div>
-        {!success && (
+        {!success && slotted && (
           <ol aria-label="Progress" className="mt-3 grid grid-cols-2 gap-2">
             {(["Your info", "Availability"] as const).map((label, i) => (
               <li key={label} aria-current={step === i + 1 ? "step" : undefined}>
@@ -271,8 +291,9 @@ export function ApplyForm({
               {success}
             </p>
             <p className="max-w-xs text-sm text-slate-400">
-              The MOJ will assign slots. Your time appears on the timetable once it is confirmed. To change it, apply
-              again from this browser.
+              {slotted
+                ? "The MOJ will assign slots. Your time appears on the timetable once it is confirmed. To change it, apply again from this browser."
+                : "No title or time slot on this day. To change your figures, send them again from this browser."}
             </p>
             <div className="mt-2 flex flex-wrap justify-center gap-2">
               <Button
@@ -305,12 +326,12 @@ export function ApplyForm({
                 )}
               </Section>
 
-              <Section title="Appointment">
+              <Section title={slotted ? "Appointment" : "Prep day"}>
                 <Choice
                   legend="Prep day"
                   name="day"
                   value={String(day)}
-                  options={APPOINTMENT_DAYS.map((d) => ({ value: String(d), label: `Day ${d}`, hint: DAY_CONFIG[d].focus }))}
+                  options={DAYS.map((d) => ({ value: String(d), label: `Day ${d}`, hint: DAY_CONFIG[d].focus }))}
                   onChange={(v) => pickDay(Number(v) as Day)}
                 />
                 {titles.length > 1 && (
@@ -326,8 +347,43 @@ export function ApplyForm({
                 )}
               </Section>
 
-              <Section title="Resources to spend" hint={day === 4 ? "Day 4 slots are ranked by these speedups. Decimals are fine for days." : `Only what scores on Day ${day}. Decimals are fine for days.`}>
+              {day === 4 && (
+                <Section title="Troops" hint="Slots are ranked by training speedups × troop level, so both count.">
+                  <div className="space-y-3">
+                    <Field label="Troop level" hint="The level you will train or promote to">
+                      <Select
+                        className="h-11 text-base"
+                        value={troopLevel ?? ""}
+                        onChange={(e) => {
+                          setTroopLevel(Number(e.target.value) || null);
+                          setError(null);
+                        }}
+                      >
+                        <option value="">Choose a level</option>
+                        {[...TROOP_LEVELS].reverse().map((level) => (
+                          <option key={level} value={level}>
+                            Level {level}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    <Choice
+                      legend="Train or promote"
+                      name="troop-mode"
+                      value={troopMode ?? ""}
+                      options={TROOP_MODES.map((m) => ({ value: m, label: TROOP_MODE_NAMES[m] }))}
+                      onChange={(v) => {
+                        setTroopMode(v as TroopMode);
+                        setError(null);
+                      }}
+                    />
+                  </div>
+                </Section>
+              )}
+
+              <Section title="Resources to spend" hint={`Only what scores on Day ${day}.${types.length ? " Decimals are fine for days." : ""}`}>
                 <div className="divide-y divide-slate-800 rounded-xl border border-slate-800">
+                  {types.length > 0 && (
                   <div>
                     {resourceRow("speedups_mins", "General speedups", speedupHint, "days", general, setGeneral, true)}
                     <fieldset className="px-3 pb-3">
@@ -355,17 +411,47 @@ export function ApplyForm({
                         <p role="status" className="mt-2 text-xs text-slate-400">
                           {countedGeneral > 0
                             ? `Counted on Day ${day}: ${formatDuration(countedGeneral)} of ${formatDuration(generalMins)}${uses.length > 1 ? `, split ${uses.length} ways` : ""}.`
-                            : `Not counted on Day ${day}: ${config.speedup.toLowerCase()} is not ticked.`}
+                            : `Not counted on Day ${day}: ${types.join(" or ")} is not ticked.`}
                         </p>
                       )}
                     </fieldset>
                   </div>
-                  {resourceRow(daySpeedIcon, `${config.speedup} speedups`, speedupHint, "days", daySpeed, setDaySpeed, true)}
-                  {config.items.map((key) =>
-                    resourceRow(key, RESOURCE_LABELS[key].label, `${formatPoints(POINT_VALUES[key])} pts each`, "qty", items[key] ?? "", (v) =>
-                      setItems((s) => ({ ...s, [key]: v })),
+                  )}
+                  {day === 1 && (
+                    <label className="flex min-h-11 cursor-pointer items-start gap-3 px-3 py-2.5">
+                      <input
+                        type="checkbox"
+                        checked={researchOnDayOne}
+                        onChange={(e) => setResearchOnDayOne(e.target.checked)}
+                        className="mt-1 accent-emerald-400"
+                      />
+                      <span className="text-sm text-slate-200">
+                        I will also use research speedups on Day 1
+                        <span className="block text-xs text-slate-500">Leave unticked if you are saving them for Day 2.</span>
+                      </span>
+                    </label>
+                  )}
+                  {types.map((use) =>
+                    resourceRow(use, `${SPEEDUP_NAMES[use]} speedups`, speedupHint, "days", ownSpeed[use] ?? "", (v) =>
+                      setOwnSpeed((s) => ({ ...s, [use]: v })), true,
                     ),
                   )}
+                  {config.items.map((key) => {
+                    const group = RESOURCE_GROUPS.find((g) => g.title.startsWith("Governor") && g.keys[0] === key);
+                    return (
+                      <Fragment key={key}>
+                        {group && <h4 className="bg-slate-800/50 px-3 py-1.5 text-xs font-semibold text-slate-300">{group.title}</h4>}
+                        {resourceRow(
+                          key,
+                          RESOURCE_LABELS[key].label,
+                          isRanked(day, key) && POINT_VALUES[key] ? `${formatPoints(POINT_VALUES[key])} pts each` : "For staff to see, not ranked",
+                          "qty",
+                          items[key] ?? "",
+                          (v) => setItems((s) => ({ ...s, [key]: v })),
+                        )}
+                      </Fragment>
+                    );
+                  })}
                 </div>
               </Section>
 
@@ -413,24 +499,28 @@ export function ApplyForm({
           )}
           <div className="flex items-center gap-3">
             <div className="mr-auto min-w-0">
-              <p className="text-xs text-slate-500">{day === 4 ? "Ranking score" : "Estimated points"}</p>
+              <p className="text-xs text-slate-500">
+                {day === 4 ? `Ranking score${troopLevel ? ` · speedups × Lv ${troopLevel}` : ""}` : "Estimated points"}
+              </p>
               <p data-testid="points" className="truncate text-xl font-bold text-emerald-300 tabular-nums">
-                {formatPoints(points)}
+                {formatPoints(rankScore({ calculated_prep_points: points, troop_level: day === 4 ? (troopLevel ?? 0) : 0 }))}
               </p>
             </div>
             {/* Distinct keys keep one click from acting on both steps' buttons. */}
-            {step === 1 ? (
+            {step === 1 && slotted ? (
               // A submit button, so that Enter in any step 1 field continues too.
               <Button key="continue" type="submit" className="h-11 px-8">
                 Continue
               </Button>
             ) : (
               <div key="submit" className="flex gap-2">
-                <Button variant="outline" className="h-11" onClick={() => goTo(1)} disabled={pending}>
-                  Back
-                </Button>
+                {slotted && (
+                  <Button variant="outline" className="h-11" onClick={() => goTo(1)} disabled={pending}>
+                    Back
+                  </Button>
+                )}
                 <Button type="submit" className="h-11" disabled={pending || !enabled}>
-                  {pending ? "Submitting…" : "Submit application"}
+                  {pending ? "Submitting…" : slotted ? "Submit application" : "Send resources"}
                 </Button>
               </div>
             )}
@@ -468,11 +558,11 @@ function Choice({
   return (
     <fieldset>
       <legend className="sr-only">{legend}</legend>
-      <div className="grid auto-cols-fr grid-flow-col gap-2">
+      <div className="flex flex-wrap gap-2">
         {options.map((o) => (
           <label
             key={o.value}
-            className="relative flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-lg border border-slate-700 px-2 py-1.5 text-center text-slate-300 hover:border-slate-500 has-checked:border-emerald-400 has-checked:bg-emerald-950/50 has-checked:text-emerald-200 has-focus-visible:outline-2 has-focus-visible:outline-emerald-400"
+            className="relative flex min-h-11 flex-1 basis-24 cursor-pointer flex-col items-center justify-center rounded-lg border border-slate-700 px-2 py-1.5 text-center text-slate-300 hover:border-slate-500 has-checked:border-emerald-400 has-checked:bg-emerald-950/50 has-checked:text-emerald-200 has-focus-visible:outline-2 has-focus-visible:outline-emerald-400"
           >
             <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="sr-only" />
             <span className="text-sm font-medium">{o.label}</span>

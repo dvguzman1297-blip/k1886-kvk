@@ -15,6 +15,20 @@ const ICON_FILES: Partial<Record<IconName, string>> = {
   truegold_count: "truegold",
   tempered_truegold_count: "tempered-truegold",
   truegold_dust_count: "truegold-dust",
+  charm_guides_count: "charm-guide",
+  charm_designs_count: "charm-design",
+  satin_count: "satin",
+  gilded_threads_count: "gilded-threads",
+  artisans_visions_count: "artisans-vision",
+  master_emblems_count: "master-emblem",
+  master_manuscripts_count: "master-manuscript",
+  mithril_count: "mithril",
+  forgehammers_count: "forgehammer",
+  rare_hero_shards: "hero-shard",
+  epic_hero_shards: "hero-shard",
+  mythic_hero_shards: "hero-shard",
+  common_taming_marks: "common-taming-mark",
+  advanced_taming_marks: "advanced-taming-mark",
 };
 
 /** Decorative: always pair it with a text label. Renders nothing for items without an image. */

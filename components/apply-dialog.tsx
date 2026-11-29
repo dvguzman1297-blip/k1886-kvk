@@ -39,25 +39,23 @@ export function ApplyDialog({ day, applicant }: { day: Day; applicant: Applicant
 
   return (
     <>
-      {titles.length > 0 && (
-        <Button
-          className="h-12 w-full text-base"
-          aria-haspopup="dialog"
-          onClick={() => {
-            setFormDay(day);
-            setOpen(true);
-          }}
-        >
-          + Apply for Day {day} · {focus}
-        </Button>
-      )}
+      <Button
+        className="h-12 w-full text-base"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setFormDay(day);
+          setOpen(true);
+        }}
+      >
+        {titles.length > 0 ? `+ Apply for Day ${day}` : `+ Send Day ${day} resources`} · {focus}
+      </Button>
 
       {/* Stays mounted once opened, so closing by accident loses nothing. */}
       <dialog
         ref={dialog}
         tabIndex={-1}
         onClose={() => setOpen(false)}
-        aria-label="Apply for an appointment"
+        aria-label="Application form"
         className="m-auto h-dvh max-h-dvh w-full max-w-full overflow-hidden border-slate-700 bg-slate-900 p-0 text-slate-200 shadow-2xl outline-none backdrop:bg-slate-950/80 backdrop:backdrop-blur-sm sm:h-[min(46rem,92dvh)] sm:max-w-xl sm:rounded-2xl sm:border"
       >
         {formDay !== null && (

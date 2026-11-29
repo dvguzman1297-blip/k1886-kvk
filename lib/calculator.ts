@@ -18,6 +18,14 @@ export const POINT_VALUES = {
   epic_hero_shards: 1_220,
   mythic_hero_shards: 3_040,
   roulette_spins: 8_000,
+  master_emblems_count: 6_000,
+  master_manuscripts_count: 60,
+  // Governor materials are shown to staff but not ranked: their score depends on the level upgraded.
+  charm_guides_count: 0,
+  charm_designs_count: 0,
+  satin_count: 0,
+  gilded_threads_count: 0,
+  artisans_visions_count: 0,
 } as const;
 
 export type ResourceKey = keyof typeof POINT_VALUES;
@@ -42,12 +50,22 @@ export const RESOURCE_LABELS: Record<ResourceKey, { label: string; short: string
   epic_hero_shards: { label: "Epic Hero Shards", short: "Epic Shards" },
   mythic_hero_shards: { label: "Mythic Hero Shards", short: "Mythic Shards" },
   roulette_spins: { label: "Hero Roulette Spin", short: "Spins" },
+  master_emblems_count: { label: "Master Emblem", short: "Emblems" },
+  master_manuscripts_count: { label: "Master's Manuscript", short: "Manuscripts" },
+  charm_guides_count: { label: "Charm Guide", short: "Guides" },
+  charm_designs_count: { label: "Charm Design", short: "Designs" },
+  satin_count: { label: "Satin", short: "Satin" },
+  gilded_threads_count: { label: "Gilded Threads", short: "Threads" },
+  artisans_visions_count: { label: "Artisan's Vision", short: "Visions" },
 };
 
 export const RESOURCE_GROUPS: { title: string; keys: ResourceKey[] }[] = [
   { title: "Truegold", keys: ["truegold_count", "truegold_dust_count", "tempered_truegold_count"] },
   { title: "Gear", keys: ["mithril_count", "forgehammers_count", "widgets_count"] },
   { title: "Pets", keys: ["common_taming_marks", "advanced_taming_marks"] },
+  { title: "Masters", keys: ["master_emblems_count", "master_manuscripts_count"] },
+  { title: "Governor Charms", keys: ["charm_guides_count", "charm_designs_count"] },
+  { title: "Governor Gear", keys: ["satin_count", "gilded_threads_count", "artisans_visions_count"] },
   {
     title: "Heroes",
     keys: ["rare_hero_shards", "epic_hero_shards", "mythic_hero_shards", "roulette_spins"],
@@ -112,13 +130,22 @@ export function summarizeItems(input: Partial<Record<ResourceKey, unknown>>, lim
 
 /** "general 10d (of 30d split across construction, research, training) · construction 2d" */
 export function speedupSummary(
-  app: { speedups_mins: number; day_speedups_mins: number; general_speedups_mins?: number; general_speedups_uses?: string[] },
-  dayType: string,
+  app: {
+    speedups_mins: number;
+    day_speedups_mins: number;
+    general_speedups_mins?: number;
+    general_speedups_uses?: string[];
+    research_speedups_mins?: number;
+  },
+  dayTypes: readonly string[],
 ): string {
   const declared = app.general_speedups_mins ?? 0;
   const uses = app.general_speedups_uses ?? [];
   const split = declared > 0 ? ` (of ${formatDuration(declared)} split across ${uses.join(", ")})` : "";
-  return `general ${formatDuration(app.speedups_mins - app.day_speedups_mins)}${split} · ${dayType.toLowerCase()} ${formatDuration(app.day_speedups_mins)}`;
+  // Set only on Day 1 applications that include research: all minutes going to research.
+  const research = app.research_speedups_mins ?? 0;
+  const note = research > 0 ? ` · of the total, ${formatDuration(research)} is research` : "";
+  return `general ${formatDuration(app.speedups_mins - app.day_speedups_mins)}${split} · ${dayTypes.join(" + ")} ${formatDuration(app.day_speedups_mins)}${note}`;
 }
 
 export function formatPoints(points: number): string {

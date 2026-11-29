@@ -8,11 +8,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
     <Card className="border-red-900">
       <CardTitle>Something went wrong</CardTitle>
       <p className="mb-3 text-sm text-slate-400">
-        {error.digest ? `Check the server log (ref ${error.digest}).` : error.message}
-      </p>
-      <p className="mb-4 text-sm text-slate-500">
-        First-time setup: confirm <code>supabase/schema.sql</code> has run and <code>kvk-1886</code> is listed under
-        API &gt; Exposed schemas.
+        {error.digest ? `Try again. If it keeps happening, give your admin this reference: ${error.digest}` : "Try again."}
       </p>
       <Button onClick={reset}>Try again</Button>
     </Card>

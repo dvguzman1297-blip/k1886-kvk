@@ -13,9 +13,9 @@ import {
   formatPoints,
   summarizeItems,
 } from "@/lib/calculator";
-import { DAY_RESOURCES } from "@/lib/dayResources";
+import { DAY_RESOURCES, troopLabel } from "@/lib/dayResources";
 import { currentSlot } from "@/lib/event";
-import { scheduleMetrics } from "@/lib/matching";
+import { rankScore, scheduleMetrics } from "@/lib/matching";
 import { tagText, tcText } from "@/lib/player";
 import { TIME_SLOTS } from "@/lib/slots";
 import { toLocalTime, zoneName } from "@/lib/timeRange";
@@ -57,7 +57,10 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
 
   const { titles, focus } = DAY_CONFIG[day];
   const title = titles.includes(chosenTitle) ? chosenTitle : titles[0];
-  const items = DAY_RESOURCES[day]?.items ?? [];
+  // Too many items to fit as columns: they are listed under the player's name instead.
+  const items = DAY_RESOURCES[day].items.length > 3 ? [] : DAY_RESOURCES[day].items;
+  const listed = items.length === 0 && DAY_RESOURCES[day].items.length > 0;
+  const hasSpeedups = DAY_RESOURCES[day].speedups.length > 0;
   const metrics = scheduleMetrics(day, entries);
   const today = entries.filter((e) => e.day_number === day);
   const bySlot = new Map(today.filter((e) => e.assigned_title === title).map((e) => [e.time_slot, e]));
@@ -203,12 +206,14 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
                       </span>
                     </th>
                   ))}
-                  <th className="hidden px-3 py-2 text-right font-medium md:table-cell">
-                    <span className="inline-flex items-center gap-1.5">
-                      <ResourceIcon name="speedups_mins" className="size-6" />
-                      Speedups
-                    </span>
-                  </th>
+                  {hasSpeedups && (
+                    <th className="hidden px-3 py-2 text-right font-medium md:table-cell">
+                      <span className="inline-flex items-center gap-1.5">
+                        <ResourceIcon name="speedups_mins" className="size-6" />
+                        Speedups
+                      </span>
+                    </th>
+                  )}
                   <th className="w-24 px-3 py-2 text-right font-medium">Points</th>
                 </tr>
               </thead>
@@ -230,7 +235,7 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
                             <span>{line.count} open slots</span>
                           </button>
                         </td>
-                        <td className="hidden md:table-cell" colSpan={items.length + 2} />
+                        <td className="hidden md:table-cell" colSpan={items.length + (hasSpeedups ? 2 : 1)} />
                         <td className="px-3 text-right text-xs text-emerald-300">Show</td>
                       </tr>
                     );
@@ -260,9 +265,10 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
                             {entry.in_game_name}
                             {entry.is_locked && <span title="Locked"> 🔒</span>}
                           </button>
-                          <p className="text-xs text-slate-500 md:hidden">
+                          <p className={cn("text-xs text-slate-500", !listed && "md:hidden")}>
                             {tcText(entry)} · {summarizeItems(entry, 3)}
                           </p>
+                          {entry.troop_level ? <p className="text-xs text-slate-400">{troopLabel(entry)}</p> : null}
                         </td>
                         <td className="hidden px-3 py-2 text-center text-slate-300 md:table-cell">{tcText(entry)}</td>
                         {items.map((key) => (
@@ -270,20 +276,22 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
                             {formatPoints(entry[key])}
                           </td>
                         ))}
-                        <td className="hidden px-3 py-2 text-right text-slate-300 md:table-cell">
-                          {formatDuration(entry.speedups_mins)}
-                        </td>
+                        {hasSpeedups && (
+                          <td className="hidden px-3 py-2 text-right text-slate-300 md:table-cell">
+                            {formatDuration(entry.speedups_mins)}
+                          </td>
+                        )}
                         <td
                           className="px-3 py-2 text-right font-semibold text-emerald-300"
-                          title={`${formatPoints(entry.calculated_prep_points)} points`}
+                          title={`${formatPoints(rankScore(entry))} points`}
                         >
-                          {formatCompactPoints(entry.calculated_prep_points)}
+                          {formatCompactPoints(rankScore(entry))}
                         </td>
                       </>
                     ) : (
                       <>
                         <td className="px-3 py-2 text-slate-600">— open —</td>
-                        <td className="hidden md:table-cell" colSpan={items.length + 2} />
+                        <td className="hidden md:table-cell" colSpan={items.length + (hasSpeedups ? 2 : 1)} />
                         <td />
                       </>
                     )}

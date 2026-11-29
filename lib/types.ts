@@ -17,6 +17,7 @@ export interface Profile {
   created_at: string;
 }
 
+/** On days without titles, time_slot and requested_title are null in the database. */
 export interface PrepApplication extends Resources {
   id: string;
   user_id: string;
@@ -28,6 +29,11 @@ export interface PrepApplication extends Resources {
   /** All general speedups declared, and what they are for. Absent or 0 on older rows. */
   general_speedups_mins?: number;
   general_speedups_uses?: string[];
+  /** Day 1 only: the part of speedups_mins going to research. */
+  research_speedups_mins?: number;
+  /** Day 4 only. */
+  troop_level?: number;
+  troop_mode?: string | null;
   verification_image_url: string | null;
   calculated_prep_points: number;
   status: ApplicationStatus;
@@ -53,6 +59,9 @@ export interface Appointment {
 
 /** Row returned by "kvk-1886".get_public_schedule(). */
 export interface ScheduleEntry extends Resources {
+  research_speedups_mins?: number;
+  troop_level?: number;
+  troop_mode?: string | null;
   appointment_id: string;
   day_number: number;
   time_slot: string;

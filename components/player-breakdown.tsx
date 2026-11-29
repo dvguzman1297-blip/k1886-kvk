@@ -4,9 +4,16 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { ResourceIcon } from "@/components/resource-icon";
 import { UpgradePlan } from "@/components/upgrade-plan";
 import { POINT_VALUES, RESOURCE_LABELS, formatDuration, formatPoints, pointBreakdown } from "@/lib/calculator";
+import { isRanked, troopLabel } from "@/lib/dayResources";
+import { rankScore } from "@/lib/matching";
 import { DAY_CONFIG, type Day } from "@/lib/titles";
 
-type Declared = Parameters<typeof pointBreakdown>[0] & { calculated_prep_points: number };
+type Declared = Parameters<typeof pointBreakdown>[0] & {
+  calculated_prep_points: number;
+  research_speedups_mins?: number;
+  troop_level?: number;
+  troop_mode?: string | null;
+};
 
 interface Props {
   day: Day;
@@ -54,6 +61,7 @@ export function PlayerBreakdown({ day, title, children, declared, tcLevel, onClo
           <h3 className="mb-2 text-xs font-semibold tracking-widest text-slate-500 uppercase">
             KvK potential · Day {day} {DAY_CONFIG[day].focus}
           </h3>
+          {declared.troop_level ? <p className="mb-2 text-sm font-semibold text-slate-200">{troopLabel(declared)}</p> : null}
           <table className="w-full text-sm tabular-nums">
             <thead className="text-xs text-slate-500 uppercase">
               <tr className="border-b border-slate-800">
@@ -69,12 +77,14 @@ export function PlayerBreakdown({ day, title, children, declared, tcLevel, onClo
                     <ResourceIcon name={r.key} className="mr-1.5 inline size-6 align-middle" />
                     {r.key === "speedups_mins"
                       ? `Speedups, ${POINT_VALUES[r.key]} per min`
-                      : `${RESOURCE_LABELS[r.key].label} ×${formatPoints(POINT_VALUES[r.key])}`}
+                      : `${RESOURCE_LABELS[r.key].label}${isRanked(day, r.key) && POINT_VALUES[r.key] ? ` ×${formatPoints(POINT_VALUES[r.key])}` : ""}`}
                   </td>
                   <td className="py-2 text-right">
                     {r.key === "speedups_mins" ? formatDuration(r.quantity) : formatPoints(r.quantity)}
                   </td>
-                  <td className="py-2 text-right">{formatPoints(r.points)}</td>
+                  <td className="py-2 text-right">
+                    {isRanked(day, r.key) && POINT_VALUES[r.key] ? formatPoints(r.points) : "not ranked"}
+                  </td>
                 </tr>
               ))}
               <tr className="font-bold">
@@ -86,12 +96,13 @@ export function PlayerBreakdown({ day, title, children, declared, tcLevel, onClo
             </tbody>
           </table>
           <p className="mt-2 text-xs text-slate-500">Assumes everything declared is spent. Figures are self-reported.
-            {day === 4 && " On Day 4 this ranks applicants; speedups themselves earn no event points."}
+            {day === 4 &&
+              ` On Day 4 slots are ranked by speedups × troop level: ${formatPoints(rankScore(declared))}.`}
           </p>
         </section>
 
         {day === 1 && (
-          <UpgradePlan tcLevel={tcLevel} truegold={Number(declared.truegold_count ?? 0)} speedupMins={Number(declared.speedups_mins ?? 0)} />
+          <UpgradePlan tcLevel={tcLevel} truegold={Number(declared.truegold_count ?? 0)} speedupMins={Number(declared.speedups_mins ?? 0) - Number(declared.research_speedups_mins ?? 0)} />
         )}
       </div>
     </dialog>

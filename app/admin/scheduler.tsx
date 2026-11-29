@@ -15,10 +15,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { formatCompactPoints, formatPoints, speedupSummary, summarizeItems } from "@/lib/calculator";
-import { DAY_RESOURCES } from "@/lib/dayResources";
+import { dayTypes, troopLabel } from "@/lib/dayResources";
 import { pingLine } from "@/lib/discord";
 import { tagText, tcText } from "@/lib/player";
-import { adjacentApplicants, applicantsForSlot, requestForTitle, suggestedApplicant, type Applicant } from "@/lib/matching";
+import { adjacentApplicants, applicantsForSlot, rankScore, requestForTitle, suggestedApplicant, type Applicant } from "@/lib/matching";
 import { TIME_SLOTS } from "@/lib/slots";
 import { titlesForDay, type Day, type Title } from "@/lib/titles";
 import type { ApplicationWithProfile, Appointment } from "@/lib/types";
@@ -128,13 +128,14 @@ export function Scheduler({ day, applications, appointments }: Props) {
               .join(" · ")}
           </span>
           {app.user_id === suggestion?.best.user_id && <Badge tone="green">★ Best open pick</Badge>}
+          {app.troop_level ? <Badge tone="green">{troopLabel(app)}</Badge> : null}
           <span className="ml-auto font-semibold text-emerald-300 tabular-nums">
-            {formatPoints(app.calculated_prep_points)}
+            {formatPoints(rankScore(app))}
           </span>
         </div>
         <p className="mt-1 text-xs text-slate-400">{summarizeItems(app, 6)}</p>
         {(app.speedups_mins > 0 || (app.general_speedups_mins ?? 0) > 0) && (
-          <p className="text-xs text-slate-500">Speedups: {speedupSummary(app, DAY_RESOURCES[day]?.speedup ?? "")}</p>
+          <p className="text-xs text-slate-500">Speedups: {speedupSummary(app, dayTypes(day, Boolean(app.research_speedups_mins)))}</p>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           {requests.map((r) => (
@@ -225,7 +226,8 @@ export function Scheduler({ day, applications, appointments }: Props) {
                   </span>
                   <span className="flex w-20 items-center justify-end gap-1.5 text-xs text-slate-400">
                     {waiting > 0 && <span className="dot-amber" aria-hidden />}
-                    {applicants.length > 0 && `${applicants.length} · ${formatCompactPoints(applicants[0].best.calculated_prep_points)}`}
+                    {applicants.length > 0 &&
+                      `${applicants.length} · ${applicants[0].best.troop_level ? `Lv ${applicants[0].best.troop_level} · ` : ""}${formatCompactPoints(rankScore(applicants[0].best))}`}
                   </span>
                 </button>
               </li>
@@ -298,7 +300,8 @@ export function Scheduler({ day, applications, appointments }: Props) {
               {rejected.map((a) => (
                 <li key={a.id} className="flex items-center gap-2 text-sm">
                   <span className="break-all">
-                    {a.profiles.in_game_name} · {SHORT[a.requested_title]} · {formatPoints(a.calculated_prep_points)}
+                    {a.profiles.in_game_name} · {SHORT[a.requested_title]} · {a.troop_level ? `Lv ${a.troop_level} · ` : ""}
+                    {formatPoints(rankScore(a))}
                   </span>
                   <Button size="sm" variant="outline" className="ml-auto" disabled={pending} onClick={() => run(() => setApplicationStatus([a.id], "pending", day))}>
                     Restore
