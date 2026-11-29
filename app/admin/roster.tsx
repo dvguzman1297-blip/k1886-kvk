@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PlayerPane } from "./player-pane";
 import { SHORT, playerFlags, useStaffActions } from "./shared";
+import { CopyButton } from "@/components/copy-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -111,12 +112,13 @@ export function Roster({
               ))}
             </span>
             <span className="w-28 text-right font-semibold text-emerald-300 tabular-nums">{formatPoints(rankScore(app))}</span>
-            <span className="flex w-44 justify-end gap-2">
+            <span className="flex w-64 flex-wrap justify-end gap-2">
               {screenshot && (
                 <Button size="sm" variant="ghost" onClick={() => openScreenshot(screenshot)}>
                   Screenshot
                 </Button>
               )}
+              {app.profiles.player_id && <CopyButton label="Copy ID" text={app.profiles.player_id} />}
               <Button size="sm" variant="outline" onClick={() => onShowSlot(placed[0]?.time_slot ?? firstTime)}>
                 Go to time
               </Button>

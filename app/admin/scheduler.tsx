@@ -123,6 +123,7 @@ export function Scheduler({ day, applications, appointments, slot, onSlot }: Pro
                 </Button>
               );
             })}
+          {app.profiles.player_id && <CopyButton label="Copy ID" text={app.profiles.player_id} />}
           <span className="ml-auto flex gap-4">
             {screenshot && (
               <button type="button" className={cn(quiet, "text-sky-300")} onClick={() => openScreenshot(screenshot)}>
@@ -230,6 +231,7 @@ export function Scheduler({ day, applications, appointments, slot, onSlot }: Pro
                         {appt.is_locked ? "🔒 Unlock" : "Lock"}
                       </Button>
                       {app && <CopyButton label="Copy ping" text={pingLine({ ...app.profiles, assigned_title: t, time_slot: slot })} />}
+                      {app?.profiles.player_id && <CopyButton label="Copy Player ID" text={app.profiles.player_id} />}
                       <button
                         type="button"
                         disabled={pending || appt.is_locked}
