@@ -58,7 +58,7 @@ export interface Appointment {
 
 /** Row returned by "kvk-1886".get_public_schedule(). */
 export interface ScheduleEntry extends Resources {
-  /** Public on the timetable, by the kingdom's choice. */
+  /** Filled in for signed-in R4/R5 only. */
   player_id?: string | null;
   research_speedups_mins?: number;
   troop_level?: number;

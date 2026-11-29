@@ -300,8 +300,15 @@ describe("manager scheduling", () => {
     const { rows } = await as<{ in_game_name: string }>(null, `select * from "kvk-1886".get_public_schedule()`);
     expect(rows.map((r) => r.in_game_name).sort()).toEqual(["Alice", "Bob"]);
     expect(Object.keys(rows[0])).not.toContain("user_id");
-    expect(Object.keys(rows[0])).toContain("player_id");
+    expect(Object.keys(rows[0])).not.toContain("player_id");
     expect(Object.keys(rows[0])).not.toContain("verification_image_url");
+  });
+
+  it("gives Player IDs of seated players to staff only", async () => {
+    const ids = `select player_id from "kvk-1886".get_schedule_player_ids()`;
+    expect((await as(MOJ, ids)).rows).toHaveLength(2);
+    expect((await as(ALICE, ids)).rows).toHaveLength(0);
+    await expect(as(null, ids)).rejects.toThrow(/permission denied/);
   });
 
   it("counts waiting players publicly without naming them", async () => {

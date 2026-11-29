@@ -10,7 +10,7 @@ import type { ScheduleEntry } from "@/lib/types";
 
 export default async function SchedulePage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
   const day = parseDay((await searchParams).day);
-  const { user, profile } = await getViewer();
+  const { user, profile, isManager } = await getViewer();
 
   let entries: ScheduleEntry[] = [];
   let waiting: Record<number, number> | null = null;
@@ -25,6 +25,15 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
     frozen = (settings.data ?? []).filter((d) => !d.auto_assign).map((d) => d.day_number as number);
     if (schedule.error) throw new Error(schedule.error.message);
     entries = schedule.data as ScheduleEntry[];
+    if (isManager) {
+      // The database returns nothing here to anyone else. Optional until schema.sql has been re-run.
+      const ids = await supabase.rpc("get_schedule_player_ids");
+      if (!ids.error) {
+        const rows = ids.data as { appointment_id: string; player_id: string | null }[];
+        const byAppointment = new Map(rows.map((r) => [r.appointment_id, r.player_id]));
+        entries = entries.map((e) => ({ ...e, player_id: byAppointment.get(e.appointment_id) }));
+      }
+    }
     // Optional: shows "—" until schema.sql has been re-run.
     if (!queue.error) {
       const rows = queue.data as { day_number: number; players: number }[];

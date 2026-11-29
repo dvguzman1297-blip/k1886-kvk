@@ -120,8 +120,7 @@ each item to its file.
 ## Limits
 
 - A Player ID is not proof of identity: anyone who knows it can apply as that player.
-- Player IDs of seated players are public on the timetable (kingdom's choice), so watch for
-  **Same ID, other device** in the Command Center.
+- The timetable popup shows Player IDs to signed-in R4/R5 only.
 - Applications are tied to the browser. The same Player ID from a second device is a second entry, flagged in
   the Command Center; the old one cannot be edited (the MOJ can reject it).
 - Entering a different Player ID in the same browser creates a new player. Supabase rate-limits anonymous

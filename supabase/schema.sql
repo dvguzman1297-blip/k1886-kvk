@@ -605,7 +605,7 @@ end
 $$;
 
 -- The only public window into applications/profiles: assigned rows only,
--- no user ids and no screenshots. In-game Player IDs are shown by the kingdom's choice.
+-- no user ids, no Player IDs and no screenshots.
 -- Dropped first because re-running may change the returned columns.
 drop function if exists "kvk-1886".get_public_schedule();
 create function "kvk-1886".get_public_schedule()
@@ -643,8 +643,7 @@ returns table (
   gilded_threads_count     bigint,
   artisans_visions_count   bigint,
   troop_level              integer,
-  troop_mode               text,
-  player_id                text
+  troop_mode               text
 )
 language sql
 stable
@@ -661,12 +660,25 @@ as $$
     a.roulette_spins, a.calculated_prep_points,
     a.master_emblems_count, a.master_manuscripts_count, a.research_speedups_mins,
     a.charm_guides_count, a.charm_designs_count, a.satin_count, a.gilded_threads_count, a.artisans_visions_count,
-    a.troop_level, a.troop_mode,
-    p.player_id
+    a.troop_level, a.troop_mode
   from "kvk-1886".appointments_schedule s
   join "kvk-1886".prep_applications a on a.id = s.application_id and a.status = 'approved'
   join "kvk-1886".profiles p on p.id = a.user_id
   order by s.day_number, s.time_slot, s.assigned_title
+$$;
+
+-- Player IDs of seated players, for R4/R5 only: anyone who knows an ID can apply under it.
+create or replace function "kvk-1886".get_schedule_player_ids()
+returns table (appointment_id uuid, player_id text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select s.id, p.player_id
+    from "kvk-1886".appointments_schedule s
+    join "kvk-1886".profiles p on p.id = s.user_id
+   where "kvk-1886".is_manager()
 $$;
 
 -- A head count only: players who applied for a day but hold no slot in it.
@@ -761,7 +773,8 @@ grant execute on function
   "kvk-1886".current_role_name(),
   "kvk-1886".is_manager(),
   "kvk-1886".submit_application(integer, text, text[], jsonb, text),
-  "kvk-1886".assign_appointment(uuid, text, text, boolean)
+  "kvk-1886".assign_appointment(uuid, text, text, boolean),
+  "kvk-1886".get_schedule_player_ids()
 to authenticated;
 grant execute on all functions in schema "kvk-1886" to service_role;
 
