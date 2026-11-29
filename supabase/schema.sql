@@ -226,6 +226,19 @@ insert into "kvk-1886".day_settings (day_number)
   select generate_series(1, 5)
   on conflict do nothing;
 
+-- Kingdom Power pulls. Kept as history so later snapshots can be compared for activity.
+-- Server only (service_role): no grants and no policies for anyone else.
+create table if not exists "kvk-1886".power_snapshots (
+  id          uuid primary key default gen_random_uuid(),
+  status      text not null default 'running' check (status in ('running', 'done', 'failed')),
+  started_at  timestamptz not null default now(),
+  finished_at timestamptz,
+  data        jsonb
+);
+-- Only one pull at a time.
+create unique index if not exists power_snapshots_one_running
+  on "kvk-1886".power_snapshots (status) where status = 'running';
+
 ---------------------------------------------------------------------------
 -- Role helpers (security definer avoids recursive RLS on profiles)
 ---------------------------------------------------------------------------
@@ -785,6 +798,7 @@ alter table "kvk-1886".profiles              enable row level security;
 alter table "kvk-1886".prep_applications     enable row level security;
 alter table "kvk-1886".appointments_schedule enable row level security;
 alter table "kvk-1886".day_settings          enable row level security;
+alter table "kvk-1886".power_snapshots       enable row level security;
 
 drop policy if exists day_settings_read on "kvk-1886".day_settings;
 create policy day_settings_read on "kvk-1886".day_settings

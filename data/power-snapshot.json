@@ -1,0 +1,5012 @@
+{
+ "takenAt": "2026-11-29T09:36:32.543Z",
+ "alliancesRead": 75,
+ "skipped": [
+  "BLK",
+  "AVE",
+  "AMN"
+ ],
+ "playersRead": 2895,
+ "players": [
+  {
+   "name": "Serhat",
+   "tag": "D86",
+   "power": 565643320
+  },
+  {
+   "name": "가디언",
+   "tag": "W86",
+   "power": 367875128
+  },
+  {
+   "name": "Vu2026",
+   "tag": "D86",
+   "power": 365753491
+  },
+  {
+   "name": "Gio",
+   "tag": "W86",
+   "power": 340976559
+  },
+  {
+   "name": "Dark Phoenix",
+   "tag": "A86",
+   "power": 317260522
+  },
+  {
+   "name": "Professor X",
+   "tag": "A86",
+   "power": 305169094
+  },
+  {
+   "name": "VȺŁĐɌȺꝀ Retired",
+   "tag": "A86",
+   "power": 299422391
+  },
+  {
+   "name": "Ouch69!",
+   "tag": "A86",
+   "power": 293133072
+  },
+  {
+   "name": "Storm",
+   "tag": "A86",
+   "power": 287044927
+  },
+  {
+   "name": "老顽童",
+   "tag": "W86",
+   "power": 286753541
+  },
+  {
+   "name": "Godfather",
+   "tag": "A86",
+   "power": 285913328
+  },
+  {
+   "name": "Tuanjamin",
+   "tag": "A86",
+   "power": 281916624
+  },
+  {
+   "name": "NuriLorian",
+   "tag": "D86",
+   "power": 281634041
+  },
+  {
+   "name": "GOODY",
+   "tag": "A86",
+   "power": 279734288
+  },
+  {
+   "name": "Divi",
+   "tag": "A86",
+   "power": 274638985
+  },
+  {
+   "name": "Saint Kaiser 2",
+   "tag": "A86",
+   "power": 267337382
+  },
+  {
+   "name": "Dark_Avenger",
+   "tag": "D86",
+   "power": 262741174
+  },
+  {
+   "name": "Whiteout",
+   "tag": "D86",
+   "power": 257112618
+  },
+  {
+   "name": "AVALON",
+   "tag": "D86",
+   "power": 251697051
+  },
+  {
+   "name": "ObiWaN",
+   "tag": "A86",
+   "power": 249080386
+  },
+  {
+   "name": "J0hny",
+   "tag": "W86",
+   "power": 248622941
+  },
+  {
+   "name": "ice cream",
+   "tag": "W86",
+   "power": 244028082
+  },
+  {
+   "name": "Jas",
+   "tag": "D86",
+   "power": 243077005
+  },
+  {
+   "name": "MOOOD",
+   "tag": "D86",
+   "power": 242636686
+  },
+  {
+   "name": "Martholamu",
+   "tag": "W86",
+   "power": 239890818
+  },
+  {
+   "name": "Lou Sanus",
+   "tag": "A86",
+   "power": 239065906
+  },
+  {
+   "name": "Lady B",
+   "tag": "D86",
+   "power": 238813039
+  },
+  {
+   "name": "abdalla",
+   "tag": "A86",
+   "power": 236081063
+  },
+  {
+   "name": "the_kubik",
+   "tag": "W86",
+   "power": 234452586
+  },
+  {
+   "name": "ahabook",
+   "tag": "W86",
+   "power": 233512820
+  },
+  {
+   "name": "IRX",
+   "tag": "D86",
+   "power": 231883620
+  },
+  {
+   "name": "TSUKIYEM",
+   "tag": "A86",
+   "power": 231777938
+  },
+  {
+   "name": "Lady_Kate",
+   "tag": "D86",
+   "power": 227523497
+  },
+  {
+   "name": "인생한방",
+   "tag": "W86",
+   "power": 227395860
+  },
+  {
+   "name": "NitohWaya",
+   "tag": "D86",
+   "power": 226380305
+  },
+  {
+   "name": "HaploiD33",
+   "tag": "D86",
+   "power": 225234828
+  },
+  {
+   "name": "JulesAU",
+   "tag": "W86",
+   "power": 224820331
+  },
+  {
+   "name": "Mike2408",
+   "tag": "W86",
+   "power": 224220461
+  },
+  {
+   "name": "꿀밤엔젤",
+   "tag": "W86",
+   "power": 222901378
+  },
+  {
+   "name": "NavyVet",
+   "tag": "W86",
+   "power": 221560049
+  },
+  {
+   "name": "ChocoGuvna",
+   "tag": "T86",
+   "power": 218457762
+  },
+  {
+   "name": "밝힐수없음",
+   "tag": "KTA",
+   "power": 217923759
+  },
+  {
+   "name": "Jhø§êp~",
+   "tag": "D86",
+   "power": 216938422
+  },
+  {
+   "name": "MarKuShot",
+   "tag": "D86",
+   "power": 216853887
+  },
+  {
+   "name": "Dongus",
+   "tag": "W86",
+   "power": 215899693
+  },
+  {
+   "name": "Emperor",
+   "tag": "A86",
+   "power": 214086537
+  },
+  {
+   "name": "Yib",
+   "tag": "A86",
+   "power": 213423083
+  },
+  {
+   "name": "Lazymint",
+   "tag": "D86",
+   "power": 212853481
+  },
+  {
+   "name": "Mustang_ASJ",
+   "tag": "KTA",
+   "power": 211038662
+  },
+  {
+   "name": "Kane",
+   "tag": "A86",
+   "power": 210319045
+  },
+  {
+   "name": "BoguDab",
+   "tag": "D86",
+   "power": 205481575
+  },
+  {
+   "name": "YoMomLuvsFid",
+   "tag": "A86",
+   "power": 205436448
+  },
+  {
+   "name": "Web",
+   "tag": "D86",
+   "power": 205337154
+  },
+  {
+   "name": "༺Mayra༻",
+   "tag": "D86",
+   "power": 201233828
+  },
+  {
+   "name": "Defiant",
+   "tag": "A86",
+   "power": 200019738
+  },
+  {
+   "name": "미카엘",
+   "tag": "W86",
+   "power": 199679780
+  },
+  {
+   "name": "Gooooofys heads",
+   "tag": "A86",
+   "power": 199183536
+  },
+  {
+   "name": "o●ÖZGE●o",
+   "tag": "",
+   "power": 197643048
+  },
+  {
+   "name": "Coentole",
+   "tag": "W86",
+   "power": 196982248
+  },
+  {
+   "name": "kipperzz",
+   "tag": "D86",
+   "power": 196975560
+  },
+  {
+   "name": "Skarlett",
+   "tag": "A86",
+   "power": 196506975
+  },
+  {
+   "name": "Caladrious",
+   "tag": "A86",
+   "power": 195770757
+  },
+  {
+   "name": "Segundo",
+   "tag": "W86",
+   "power": 195700827
+  },
+  {
+   "name": "Arthas Menethil",
+   "tag": "KTA",
+   "power": 194586743
+  },
+  {
+   "name": "Quime",
+   "tag": "D86",
+   "power": 194261043
+  },
+  {
+   "name": "Zynen",
+   "tag": "W86",
+   "power": 193959146
+  },
+  {
+   "name": "YAKİ",
+   "tag": "D86",
+   "power": 193873282
+  },
+  {
+   "name": "노유야",
+   "tag": "W86",
+   "power": 193508448
+  },
+  {
+   "name": "Deathliger",
+   "tag": "A86",
+   "power": 192840946
+  },
+  {
+   "name": "Nilla007",
+   "tag": "W86",
+   "power": 191916733
+  },
+  {
+   "name": "VeryMoistRacoon",
+   "tag": "D86",
+   "power": 191692731
+  },
+  {
+   "name": "KIRA",
+   "tag": "A86",
+   "power": 191120772
+  },
+  {
+   "name": "AjeebMakhlooq",
+   "tag": "W86",
+   "power": 190768686
+  },
+  {
+   "name": "Sanceline",
+   "tag": "D86",
+   "power": 188815924
+  },
+  {
+   "name": "Rahul",
+   "tag": "D86",
+   "power": 188264928
+  },
+  {
+   "name": "Rocker",
+   "tag": "A86",
+   "power": 187144053
+  },
+  {
+   "name": "Only",
+   "tag": "A86",
+   "power": 186337674
+  },
+  {
+   "name": "MaO",
+   "tag": "A86",
+   "power": 186300483
+  },
+  {
+   "name": "yuhyuh",
+   "tag": "D86",
+   "power": 185827317
+  },
+  {
+   "name": "Жанклодвандам",
+   "tag": "D86",
+   "power": 183383473
+  },
+  {
+   "name": "AdultHitter",
+   "tag": "A86",
+   "power": 183144878
+  },
+  {
+   "name": "Lav",
+   "tag": "W86",
+   "power": 183052936
+  },
+  {
+   "name": "BigBee",
+   "tag": "A86",
+   "power": 182233445
+  },
+  {
+   "name": "Axel",
+   "tag": "W86",
+   "power": 181547063
+  },
+  {
+   "name": "Novaz",
+   "tag": "A86",
+   "power": 181337904
+  },
+  {
+   "name": "nix",
+   "tag": "KTA",
+   "power": 181311039
+  },
+  {
+   "name": "Loona",
+   "tag": "W86",
+   "power": 180191167
+  },
+  {
+   "name": "ScubaSteve32",
+   "tag": "W86",
+   "power": 178738385
+  },
+  {
+   "name": "lotto1lotto2",
+   "tag": "W86",
+   "power": 178156053
+  },
+  {
+   "name": "Vanderost",
+   "tag": "D86",
+   "power": 177243633
+  },
+  {
+   "name": "Drunkwise",
+   "tag": "A86",
+   "power": 176178067
+  },
+  {
+   "name": "Rhett",
+   "tag": "D86",
+   "power": 176100473
+  },
+  {
+   "name": "PaNdAmAnIaC",
+   "tag": "A86",
+   "power": 175547923
+  },
+  {
+   "name": "Peace",
+   "tag": "D86",
+   "power": 175190473
+  },
+  {
+   "name": "ARLEX_21",
+   "tag": "KTA",
+   "power": 175031003
+  },
+  {
+   "name": "ichigo_kurosaki",
+   "tag": "W86",
+   "power": 174285221
+  },
+  {
+   "name": "SuperDoge",
+   "tag": "A86",
+   "power": 174058878
+  },
+  {
+   "name": "略略略",
+   "tag": "D86",
+   "power": 173760838
+  },
+  {
+   "name": "ÈltðrðLð¢ð",
+   "tag": "A86",
+   "power": 173609215
+  },
+  {
+   "name": "Lord Darkice",
+   "tag": "W86",
+   "power": 173086109
+  },
+  {
+   "name": "Ivan Beefcake",
+   "tag": "D86",
+   "power": 172215203
+  },
+  {
+   "name": "KingGizznLizzWiz",
+   "tag": "KTA",
+   "power": 172112270
+  },
+  {
+   "name": "Haybeye",
+   "tag": "A86",
+   "power": 171548402
+  },
+  {
+   "name": "Lord Draake",
+   "tag": "D86",
+   "power": 169689790
+  },
+  {
+   "name": "E M B L U E",
+   "tag": "D86",
+   "power": 169294422
+  },
+  {
+   "name": "iTaLoX",
+   "tag": "KTA",
+   "power": 169140537
+  },
+  {
+   "name": "Valid",
+   "tag": "D8F",
+   "power": 169028055
+  },
+  {
+   "name": "SEHZADE OGO",
+   "tag": "A86",
+   "power": 168420804
+  },
+  {
+   "name": "shinon",
+   "tag": "W86",
+   "power": 168133148
+  },
+  {
+   "name": "Mnsrj7",
+   "tag": "A86",
+   "power": 168046103
+  },
+  {
+   "name": "Punk",
+   "tag": "D86",
+   "power": 167687923
+  },
+  {
+   "name": "Mgrm 7rb",
+   "tag": "W8F",
+   "power": 167097713
+  },
+  {
+   "name": "Nap specialist",
+   "tag": "A86",
+   "power": 166712399
+  },
+  {
+   "name": "Mitsuri Kanroji",
+   "tag": "A86",
+   "power": 166557607
+  },
+  {
+   "name": "اسطوره حرب",
+   "tag": "D86",
+   "power": 165890248
+  },
+  {
+   "name": "AbbahsWorldChamp",
+   "tag": "D86",
+   "power": 165873263
+  },
+  {
+   "name": "kikim 키키",
+   "tag": "A86",
+   "power": 165231172
+  },
+  {
+   "name": "Pupi",
+   "tag": "A86",
+   "power": 163953721
+  },
+  {
+   "name": "NYX",
+   "tag": "D86",
+   "power": 163922486
+  },
+  {
+   "name": "༒Lina༒",
+   "tag": "W8F",
+   "power": 163818447
+  },
+  {
+   "name": "ninong",
+   "tag": "A86",
+   "power": 163434467
+  },
+  {
+   "name": "dugrodo",
+   "tag": "KTA",
+   "power": 163048658
+  },
+  {
+   "name": "j3ttybear",
+   "tag": "A86",
+   "power": 162986716
+  },
+  {
+   "name": "vovo",
+   "tag": "D86",
+   "power": 162762537
+  },
+  {
+   "name": "TeenGio",
+   "tag": "W86",
+   "power": 162398326
+  },
+  {
+   "name": "Water_of_Caladan",
+   "tag": "A86",
+   "power": 162329349
+  },
+  {
+   "name": "KARSIYAKA",
+   "tag": "D86",
+   "power": 162267197
+  },
+  {
+   "name": "Wicked Sick",
+   "tag": "KTA",
+   "power": 162116807
+  },
+  {
+   "name": "༒ CaRLoS ༒",
+   "tag": "A86",
+   "power": 161870485
+  },
+  {
+   "name": "Watthefark",
+   "tag": "W86",
+   "power": 161696772
+  },
+  {
+   "name": "MISS ÖZZIE ᵂᴬᵂ",
+   "tag": "W86",
+   "power": 161478951
+  },
+  {
+   "name": "Bibilord",
+   "tag": "D86",
+   "power": 161376081
+  },
+  {
+   "name": "●○~\\\\ZANAZ//~○●",
+   "tag": "A86",
+   "power": 161256667
+  },
+  {
+   "name": "DerMiralay",
+   "tag": "D86",
+   "power": 160747100
+  },
+  {
+   "name": "NotCozySavage",
+   "tag": "KTA",
+   "power": 160625477
+  },
+  {
+   "name": "Faramir",
+   "tag": "W86",
+   "power": 160359470
+  },
+  {
+   "name": "ThugFace",
+   "tag": "D86",
+   "power": 159759254
+  },
+  {
+   "name": "ChickenBanana",
+   "tag": "W86",
+   "power": 159621792
+  },
+  {
+   "name": "Queen Ann Emily",
+   "tag": "T86",
+   "power": 158365531
+  },
+  {
+   "name": "Palestiine",
+   "tag": "A86",
+   "power": 157781819
+  },
+  {
+   "name": "Black Vyper",
+   "tag": "D86",
+   "power": 157224360
+  },
+  {
+   "name": "MissChichi",
+   "tag": "KTA",
+   "power": 157078500
+  },
+  {
+   "name": "Trakasss!!!HDSPM",
+   "tag": "D86",
+   "power": 157002671
+  },
+  {
+   "name": "Sir MixALot",
+   "tag": "W86",
+   "power": 156956877
+  },
+  {
+   "name": "Lord Andy ᵂᴵᴺ",
+   "tag": "W86",
+   "power": 156779694
+  },
+  {
+   "name": "kuma Grinch",
+   "tag": "T86",
+   "power": 156462605
+  },
+  {
+   "name": "2om6r4",
+   "tag": "D86",
+   "power": 156312864
+  },
+  {
+   "name": "VaLiBeY",
+   "tag": "D86",
+   "power": 156223054
+  },
+  {
+   "name": "Eskeleto",
+   "tag": "A86",
+   "power": 156184409
+  },
+  {
+   "name": "MSenna",
+   "tag": "A86",
+   "power": 156091289
+  },
+  {
+   "name": "Snack",
+   "tag": "86W",
+   "power": 156002532
+  },
+  {
+   "name": "Dizzyness",
+   "tag": "W86",
+   "power": 155209578
+  },
+  {
+   "name": "Daddydeus",
+   "tag": "A86",
+   "power": 155123917
+  },
+  {
+   "name": "KingBetel",
+   "tag": "D86",
+   "power": 154932914
+  },
+  {
+   "name": "ULUTÜRK",
+   "tag": "D86",
+   "power": 154612965
+  },
+  {
+   "name": "qqq",
+   "tag": "A86",
+   "power": 153365740
+  },
+  {
+   "name": "Ręd Ãłį",
+   "tag": "D86",
+   "power": 152977109
+  },
+  {
+   "name": "Jalapeno Knight",
+   "tag": "TCO",
+   "power": 152508782
+  },
+  {
+   "name": "DARK_Xephoria",
+   "tag": "W86",
+   "power": 151747781
+  },
+  {
+   "name": "LucasBlackKing",
+   "tag": "C86",
+   "power": 151733463
+  },
+  {
+   "name": "D O D A",
+   "tag": "W86",
+   "power": 151022227
+  },
+  {
+   "name": "longlongago",
+   "tag": "D86",
+   "power": 150750505
+  },
+  {
+   "name": "LUFFY¹",
+   "tag": "D86",
+   "power": 150396878
+  },
+  {
+   "name": "Diony",
+   "tag": "W86",
+   "power": 149765343
+  },
+  {
+   "name": "Ross of Aireh",
+   "tag": "A86",
+   "power": 149388559
+  },
+  {
+   "name": "꿀밤누나",
+   "tag": "W86",
+   "power": 149095684
+  },
+  {
+   "name": "Son_osman",
+   "tag": "D86",
+   "power": 148914819
+  },
+  {
+   "name": "바지사장",
+   "tag": "W86",
+   "power": 148509360
+  },
+  {
+   "name": "SIKA",
+   "tag": "W86",
+   "power": 148121494
+  },
+  {
+   "name": "Shile",
+   "tag": "D86",
+   "power": 147972833
+  },
+  {
+   "name": "UNKNOWN",
+   "tag": "A86",
+   "power": 147610883
+  },
+  {
+   "name": "KOREAMAN",
+   "tag": "TCO",
+   "power": 147259067
+  },
+  {
+   "name": "ᴷᴵᴺᴳˢᴸᴬʸᴱᴿ",
+   "tag": "W86",
+   "power": 146562666
+  },
+  {
+   "name": "Lele",
+   "tag": "D86",
+   "power": 146155773
+  },
+  {
+   "name": "dib",
+   "tag": "W86",
+   "power": 146096490
+  },
+  {
+   "name": "Sir tito",
+   "tag": "W86",
+   "power": 146001126
+  },
+  {
+   "name": "ZEENUNEW",
+   "tag": "A86",
+   "power": 145847163
+  },
+  {
+   "name": "LadyLunaLight1",
+   "tag": "FXP",
+   "power": 145553444
+  },
+  {
+   "name": "Awesomo587",
+   "tag": "A86",
+   "power": 145141110
+  },
+  {
+   "name": "El Oso de Lace",
+   "tag": "T86",
+   "power": 144994367
+  },
+  {
+   "name": "Bed Boni",
+   "tag": "W86",
+   "power": 144564352
+  },
+  {
+   "name": "AngkeR",
+   "tag": "KTA",
+   "power": 144553659
+  },
+  {
+   "name": "솔나라",
+   "tag": "W86",
+   "power": 143848801
+  },
+  {
+   "name": "Onir",
+   "tag": "D86",
+   "power": 143379885
+  },
+  {
+   "name": "tommy8891",
+   "tag": "C86",
+   "power": 143225555
+  },
+  {
+   "name": "Lord Rizzler",
+   "tag": "D86",
+   "power": 142772587
+  },
+  {
+   "name": "Segovax",
+   "tag": "T86",
+   "power": 142576273
+  },
+  {
+   "name": "Pigi",
+   "tag": "W86",
+   "power": 142497170
+  },
+  {
+   "name": "ChiChi",
+   "tag": "KTA",
+   "power": 142371111
+  },
+  {
+   "name": "rotag",
+   "tag": "A86",
+   "power": 141781063
+  },
+  {
+   "name": "A V I",
+   "tag": "D86",
+   "power": 141565457
+  },
+  {
+   "name": "TSS",
+   "tag": "D86",
+   "power": 141456195
+  },
+  {
+   "name": "M A R S",
+   "tag": "D86",
+   "power": 141397548
+  },
+  {
+   "name": "liyoko",
+   "tag": "A86",
+   "power": 141368932
+  },
+  {
+   "name": "Bobi",
+   "tag": "W86",
+   "power": 141231054
+  },
+  {
+   "name": "Wilson",
+   "tag": "A86",
+   "power": 140968244
+  },
+  {
+   "name": "Elenice",
+   "tag": "W86",
+   "power": 140946572
+  },
+  {
+   "name": "Taohu",
+   "tag": "D86",
+   "power": 140925184
+  },
+  {
+   "name": "hormuz",
+   "tag": "A86",
+   "power": 140843287
+  },
+  {
+   "name": "Dadati 哒哒滴",
+   "tag": "A86",
+   "power": 139770928
+  },
+  {
+   "name": "LordVader",
+   "tag": "D86",
+   "power": 139753608
+  },
+  {
+   "name": "Kazekage",
+   "tag": "D86",
+   "power": 139747806
+  },
+  {
+   "name": "painter",
+   "tag": "C86",
+   "power": 139743709
+  },
+  {
+   "name": "Yesi",
+   "tag": "D86",
+   "power": 139523486
+  },
+  {
+   "name": "KingMax",
+   "tag": "W86",
+   "power": 138612230
+  },
+  {
+   "name": "ChocoGeneral",
+   "tag": "T86",
+   "power": 138177508
+  },
+  {
+   "name": "Bolinha",
+   "tag": "D86",
+   "power": 137991915
+  },
+  {
+   "name": "둥둥쓰",
+   "tag": "W86",
+   "power": 137281584
+  },
+  {
+   "name": "leesoo",
+   "tag": "A86",
+   "power": 136804677
+  },
+  {
+   "name": "Stone Age",
+   "tag": "D86",
+   "power": 136540600
+  },
+  {
+   "name": "Mike",
+   "tag": "D86",
+   "power": 136409397
+  },
+  {
+   "name": "Dheacus",
+   "tag": "KTA",
+   "power": 136159247
+  },
+  {
+   "name": "darbitshue577",
+   "tag": "D8F",
+   "power": 135496816
+  },
+  {
+   "name": "John Tapanã city",
+   "tag": "C86",
+   "power": 135144800
+  },
+  {
+   "name": "Lord1223334444",
+   "tag": "D86",
+   "power": 135139267
+  },
+  {
+   "name": "mousse",
+   "tag": "W86",
+   "power": 134945679
+  },
+  {
+   "name": "YDP AL",
+   "tag": "W86",
+   "power": 134759354
+  },
+  {
+   "name": "༺LEÖ༻",
+   "tag": "KTA",
+   "power": 134723770
+  },
+  {
+   "name": "Memphi",
+   "tag": "A86",
+   "power": 134496626
+  },
+  {
+   "name": "Sleeping King",
+   "tag": "C86",
+   "power": 134106559
+  },
+  {
+   "name": "S777",
+   "tag": "KTA",
+   "power": 133632707
+  },
+  {
+   "name": "Joan",
+   "tag": "W86",
+   "power": 133520415
+  },
+  {
+   "name": "Katy",
+   "tag": "W86",
+   "power": 133489969
+  },
+  {
+   "name": "stely",
+   "tag": "D8F",
+   "power": 132918911
+  },
+  {
+   "name": "Sonflourᴵᴿᴮ",
+   "tag": "c86",
+   "power": 132735265
+  },
+  {
+   "name": "Dead",
+   "tag": "T86",
+   "power": 132430761
+  },
+  {
+   "name": "Docx",
+   "tag": "TCO",
+   "power": 132285885
+  },
+  {
+   "name": "L U F F Y",
+   "tag": "D86",
+   "power": 132073894
+  },
+  {
+   "name": "AnthropicTACO",
+   "tag": "A86",
+   "power": 131898703
+  },
+  {
+   "name": "Liora Wynn",
+   "tag": "D86",
+   "power": 131504156
+  },
+  {
+   "name": "DRSouza10",
+   "tag": "D86",
+   "power": 131412786
+  },
+  {
+   "name": "brucewayne",
+   "tag": "A86",
+   "power": 130593519
+  },
+  {
+   "name": "dred",
+   "tag": "W86",
+   "power": 130458015
+  },
+  {
+   "name": "V3X",
+   "tag": "W86",
+   "power": 130409266
+  },
+  {
+   "name": "CristinaPc",
+   "tag": "C86",
+   "power": 130383610
+  },
+  {
+   "name": "jayjewel",
+   "tag": "T86",
+   "power": 129686968
+  },
+  {
+   "name": "VhappyV",
+   "tag": "W86",
+   "power": 129282526
+  },
+  {
+   "name": "Ghost310599",
+   "tag": "W86",
+   "power": 128844868
+  },
+  {
+   "name": "Dark Matter",
+   "tag": "KTA",
+   "power": 127545491
+  },
+  {
+   "name": "CiHaN",
+   "tag": "A86",
+   "power": 127258564
+  },
+  {
+   "name": "PaparazziTony",
+   "tag": "W86",
+   "power": 126643598
+  },
+  {
+   "name": "Volcano man",
+   "tag": "C86",
+   "power": 126164854
+  },
+  {
+   "name": "Snan",
+   "tag": "D86",
+   "power": 125486670
+  },
+  {
+   "name": "邱小酷酷",
+   "tag": "W86",
+   "power": 125301321
+  },
+  {
+   "name": "Baby Celine",
+   "tag": "D8F",
+   "power": 124496381
+  },
+  {
+   "name": "Yeager",
+   "tag": "KTA",
+   "power": 123792378
+  },
+  {
+   "name": "MoMo79",
+   "tag": "W8F",
+   "power": 123427433
+  },
+  {
+   "name": "F2P Peace",
+   "tag": "D8F",
+   "power": 123349488
+  },
+  {
+   "name": "Lordolino",
+   "tag": "c86",
+   "power": 122788481
+  },
+  {
+   "name": "Eilsel",
+   "tag": "T86",
+   "power": 122699448
+  },
+  {
+   "name": "Tsuki Jr",
+   "tag": "A86",
+   "power": 122460321
+  },
+  {
+   "name": "Jason",
+   "tag": "D86",
+   "power": 122371729
+  },
+  {
+   "name": "Aglay",
+   "tag": "A86",
+   "power": 121946925
+  },
+  {
+   "name": "Ten",
+   "tag": "KTA",
+   "power": 121937611
+  },
+  {
+   "name": "QueenB",
+   "tag": "D86",
+   "power": 121384148
+  },
+  {
+   "name": "RandomKingdom",
+   "tag": "KTA",
+   "power": 121353812
+  },
+  {
+   "name": "1234566",
+   "tag": "C86",
+   "power": 120601716
+  },
+  {
+   "name": "Lord Taco",
+   "tag": "TCO",
+   "power": 120197238
+  },
+  {
+   "name": "Oh lordy lordyme",
+   "tag": "W86",
+   "power": 120050913
+  },
+  {
+   "name": "수노기",
+   "tag": "D86",
+   "power": 120032325
+  },
+  {
+   "name": "Sir William of C",
+   "tag": "D86",
+   "power": 119943159
+  },
+  {
+   "name": "FioChoco",
+   "tag": "T86",
+   "power": 119840202
+  },
+  {
+   "name": "۝BŘÄŅĐØ۝",
+   "tag": "D86",
+   "power": 119514324
+  },
+  {
+   "name": "Swaglord",
+   "tag": "KTA",
+   "power": 119351157
+  },
+  {
+   "name": "kkkk",
+   "tag": "W86",
+   "power": 118820698
+  },
+  {
+   "name": "Scarfax",
+   "tag": "W86",
+   "power": 118504794
+  },
+  {
+   "name": "Farm Lord Tanga",
+   "tag": "T86",
+   "power": 118365465
+  },
+  {
+   "name": "Wretched Codger",
+   "tag": "W8F",
+   "power": 118116843
+  },
+  {
+   "name": "Wic Kretowicz",
+   "tag": "W86",
+   "power": 117934975
+  },
+  {
+   "name": "Freyr",
+   "tag": "A86",
+   "power": 117367988
+  },
+  {
+   "name": "HFR Only",
+   "tag": "KVK",
+   "power": 117273602
+  },
+  {
+   "name": "OFF3NS1VE",
+   "tag": "A86",
+   "power": 117188320
+  },
+  {
+   "name": "Queen of Sheeba",
+   "tag": "W8F",
+   "power": 116997388
+  },
+  {
+   "name": "nadzzz»»»",
+   "tag": "c86",
+   "power": 116979059
+  },
+  {
+   "name": "krzylop",
+   "tag": "D86",
+   "power": 116968392
+  },
+  {
+   "name": "Hanni",
+   "tag": "KVK",
+   "power": 116856918
+  },
+  {
+   "name": "Orm",
+   "tag": "C86",
+   "power": 116345349
+  },
+  {
+   "name": "Sabry 88",
+   "tag": "D86",
+   "power": 115691633
+  },
+  {
+   "name": "Guul87",
+   "tag": "D86",
+   "power": 115340339
+  },
+  {
+   "name": "jnino10",
+   "tag": "BOB",
+   "power": 115259744
+  },
+  {
+   "name": "WindUp Bird",
+   "tag": "D8F",
+   "power": 115020819
+  },
+  {
+   "name": "DeeJay",
+   "tag": "KTA",
+   "power": 114928663
+  },
+  {
+   "name": "A7omic Sp3ctr3",
+   "tag": "TCO",
+   "power": 114893275
+  },
+  {
+   "name": "Longlived",
+   "tag": "C86",
+   "power": 114887314
+  },
+  {
+   "name": "Burgdude",
+   "tag": "T86",
+   "power": 114783509
+  },
+  {
+   "name": "Karakurt",
+   "tag": "KTA",
+   "power": 114749110
+  },
+  {
+   "name": "MarioG",
+   "tag": "W86",
+   "power": 114326316
+  },
+  {
+   "name": "DogOfWar",
+   "tag": "C86",
+   "power": 114242573
+  },
+  {
+   "name": "ASJ",
+   "tag": "KTA",
+   "power": 114147621
+  },
+  {
+   "name": "Tito",
+   "tag": "TCO",
+   "power": 114108017
+  },
+  {
+   "name": "Queen Ezar",
+   "tag": "KTA",
+   "power": 113510881
+  },
+  {
+   "name": "Nishtha",
+   "tag": "D86",
+   "power": 113241867
+  },
+  {
+   "name": "Legendary Lyn",
+   "tag": "T86",
+   "power": 113074445
+  },
+  {
+   "name": "Dralord",
+   "tag": "D86",
+   "power": 112953986
+  },
+  {
+   "name": "Cocoche",
+   "tag": "W86",
+   "power": 112879314
+  },
+  {
+   "name": "MêMô",
+   "tag": "D86",
+   "power": 112847865
+  },
+  {
+   "name": "Beboo",
+   "tag": "c86",
+   "power": 112392865
+  },
+  {
+   "name": "Jejito",
+   "tag": "KTA",
+   "power": 112228957
+  },
+  {
+   "name": "Ｇａｎｎｉｃｕｓ",
+   "tag": "W86",
+   "power": 111968688
+  },
+  {
+   "name": "Sir Draake",
+   "tag": "D8F",
+   "power": 111464053
+  },
+  {
+   "name": "Bossy",
+   "tag": "KTA",
+   "power": 111245005
+  },
+  {
+   "name": "Leonidas_300",
+   "tag": "T86",
+   "power": 110864665
+  },
+  {
+   "name": "Vel Nightmare",
+   "tag": "T86",
+   "power": 110805236
+  },
+  {
+   "name": "BaboB",
+   "tag": "TCO",
+   "power": 110459736
+  },
+  {
+   "name": "Warrior Princess",
+   "tag": "T86",
+   "power": 110292379
+  },
+  {
+   "name": "Vito",
+   "tag": "T86",
+   "power": 110175214
+  },
+  {
+   "name": "LordRobbie",
+   "tag": "D8F",
+   "power": 110103263
+  },
+  {
+   "name": "hani89",
+   "tag": "D86",
+   "power": 109962117
+  },
+  {
+   "name": "PandaGames",
+   "tag": "T86",
+   "power": 109328698
+  },
+  {
+   "name": "Adorable Demonio",
+   "tag": "D8F",
+   "power": 109217831
+  },
+  {
+   "name": "Nilo",
+   "tag": "T86",
+   "power": 109191435
+  },
+  {
+   "name": "Caraxes",
+   "tag": "W86",
+   "power": 108705913
+  },
+  {
+   "name": "AKC",
+   "tag": "A86",
+   "power": 108611593
+  },
+  {
+   "name": "Someone",
+   "tag": "W86",
+   "power": 108480267
+  },
+  {
+   "name": "BigMo",
+   "tag": "KTA",
+   "power": 108232281
+  },
+  {
+   "name": "K E V I N",
+   "tag": "D86",
+   "power": 108209347
+  },
+  {
+   "name": "Ahmad",
+   "tag": "T86",
+   "power": 107688742
+  },
+  {
+   "name": "Zinedz007",
+   "tag": "c86",
+   "power": 107542063
+  },
+  {
+   "name": "Trimone",
+   "tag": "W8F",
+   "power": 107422255
+  },
+  {
+   "name": "亗ＫＯＲ亗",
+   "tag": "A86",
+   "power": 107337497
+  },
+  {
+   "name": "arch",
+   "tag": "A86",
+   "power": 106925106
+  },
+  {
+   "name": "Gerson 86",
+   "tag": "W86",
+   "power": 106908757
+  },
+  {
+   "name": "SlipBlinkFoo182",
+   "tag": "C86",
+   "power": 106680225
+  },
+  {
+   "name": "Ghazawat ff",
+   "tag": "A86",
+   "power": 106641257
+  },
+  {
+   "name": "LaLa20",
+   "tag": "W8F",
+   "power": 106274512
+  },
+  {
+   "name": "ChocoMajor",
+   "tag": "T86",
+   "power": 105984511
+  },
+  {
+   "name": "Darkans",
+   "tag": "KTA",
+   "power": 105861362
+  },
+  {
+   "name": "Wewitt",
+   "tag": "TCO",
+   "power": 105704181
+  },
+  {
+   "name": "Gleisontcs",
+   "tag": "KVK",
+   "power": 105570664
+  },
+  {
+   "name": "ZANDOR",
+   "tag": "W86",
+   "power": 105530748
+  },
+  {
+   "name": "Pepeluche10",
+   "tag": "T86",
+   "power": 105313713
+  },
+  {
+   "name": "BGM2026",
+   "tag": "TCO",
+   "power": 104927420
+  },
+  {
+   "name": "white shadow",
+   "tag": "D86",
+   "power": 104904414
+  },
+  {
+   "name": "MONU",
+   "tag": "T86",
+   "power": 104371970
+  },
+  {
+   "name": "Lord Commander",
+   "tag": "T86",
+   "power": 104301660
+  },
+  {
+   "name": "대박이",
+   "tag": "T86",
+   "power": 104211842
+  },
+  {
+   "name": "Ben",
+   "tag": "T86",
+   "power": 104136605
+  },
+  {
+   "name": "Rodger",
+   "tag": "KTA",
+   "power": 103687624
+  },
+  {
+   "name": "스타보드",
+   "tag": "W86",
+   "power": 103642316
+  },
+  {
+   "name": "SaintCubolas",
+   "tag": "T86",
+   "power": 103556554
+  },
+  {
+   "name": "R3V3RSE KLONDIKE",
+   "tag": "T86",
+   "power": 103454709
+  },
+  {
+   "name": "Osnel1306",
+   "tag": "KTA",
+   "power": 103391502
+  },
+  {
+   "name": "RoyalKin°g°TH",
+   "tag": "KTA",
+   "power": 102789230
+  },
+  {
+   "name": "Sthefany1",
+   "tag": "W86",
+   "power": 102486998
+  },
+  {
+   "name": "Claudette",
+   "tag": "86D",
+   "power": 102098020
+  },
+  {
+   "name": "night",
+   "tag": "D8F",
+   "power": 101607162
+  },
+  {
+   "name": "Hanabishi",
+   "tag": "W86",
+   "power": 101387363
+  },
+  {
+   "name": "Azul",
+   "tag": "W86",
+   "power": 101051665
+  },
+  {
+   "name": "OsoReina Lace",
+   "tag": "T86",
+   "power": 100963514
+  },
+  {
+   "name": "Kinkan",
+   "tag": "T86",
+   "power": 100775146
+  },
+  {
+   "name": "dma",
+   "tag": "W86",
+   "power": 100483572
+  },
+  {
+   "name": "şef",
+   "tag": "T86",
+   "power": 100336874
+  },
+  {
+   "name": "Labossduvillage",
+   "tag": "W86",
+   "power": 100196698
+  },
+  {
+   "name": "Chris",
+   "tag": "D86",
+   "power": 100184794
+  },
+  {
+   "name": "Firdaus",
+   "tag": "D8F",
+   "power": 100012701
+  },
+  {
+   "name": "Cheng Hsin Han",
+   "tag": "TCO",
+   "power": 99817769
+  },
+  {
+   "name": "stabbyrip",
+   "tag": "D8F",
+   "power": 99595183
+  },
+  {
+   "name": "Mi4elle",
+   "tag": "W8F",
+   "power": 99363104
+  },
+  {
+   "name": "fiasco",
+   "tag": "c86",
+   "power": 98672593
+  },
+  {
+   "name": "AbbahsWCFarmer",
+   "tag": "D8F",
+   "power": 98410605
+  },
+  {
+   "name": "Moebamba",
+   "tag": "T86",
+   "power": 98370046
+  },
+  {
+   "name": "BML",
+   "tag": "D86",
+   "power": 98354881
+  },
+  {
+   "name": "Telane",
+   "tag": "D86",
+   "power": 97764374
+  },
+  {
+   "name": "Lordwatkins",
+   "tag": "KTA",
+   "power": 97664551
+  },
+  {
+   "name": "Skarlett Katt",
+   "tag": "W8F",
+   "power": 97540316
+  },
+  {
+   "name": "Pancake",
+   "tag": "T86",
+   "power": 97362118
+  },
+  {
+   "name": "Baby Z",
+   "tag": "86W",
+   "power": 97222084
+  },
+  {
+   "name": "Lady Carol",
+   "tag": "A86",
+   "power": 97173256
+  },
+  {
+   "name": "Rome16",
+   "tag": "A86",
+   "power": 97116916
+  },
+  {
+   "name": "Timo0172",
+   "tag": "T86",
+   "power": 97093196
+  },
+  {
+   "name": "마음만고투력",
+   "tag": "86W",
+   "power": 96893064
+  },
+  {
+   "name": "Emine",
+   "tag": "KTA",
+   "power": 96814068
+  },
+  {
+   "name": "Frentz270",
+   "tag": "A86",
+   "power": 96780821
+  },
+  {
+   "name": "Paranho",
+   "tag": "W86",
+   "power": 96663932
+  },
+  {
+   "name": "Marss B",
+   "tag": "D8F",
+   "power": 96573947
+  },
+  {
+   "name": "Kekoaalii",
+   "tag": "T86",
+   "power": 96468714
+  },
+  {
+   "name": "elane0921",
+   "tag": "W8F",
+   "power": 96078315
+  },
+  {
+   "name": "ras2010",
+   "tag": "86D",
+   "power": 95308429
+  },
+  {
+   "name": "Baigs",
+   "tag": "KTA",
+   "power": 95253744
+  },
+  {
+   "name": "Mio",
+   "tag": "xRf",
+   "power": 94995447
+  },
+  {
+   "name": "Yas246",
+   "tag": "T86",
+   "power": 94894588
+  },
+  {
+   "name": "Rodríguez",
+   "tag": "vPj",
+   "power": 94682422
+  },
+  {
+   "name": "lord292099294",
+   "tag": "C86",
+   "power": 94519634
+  },
+  {
+   "name": "Steve",
+   "tag": "D86",
+   "power": 94436453
+  },
+  {
+   "name": "Maguu60",
+   "tag": "W8F",
+   "power": 94408733
+  },
+  {
+   "name": "Zi3laQ",
+   "tag": "KTA",
+   "power": 94091869
+  },
+  {
+   "name": "amedli",
+   "tag": "W86",
+   "power": 94056694
+  },
+  {
+   "name": "THE G0D HANDS",
+   "tag": "KTA",
+   "power": 93827225
+  },
+  {
+   "name": "໒꒰ྀིnanibee꒱ྀིა",
+   "tag": "KTA",
+   "power": 93672778
+  },
+  {
+   "name": "TOMRİSᰔᩚ",
+   "tag": "TCO",
+   "power": 93577383
+  },
+  {
+   "name": "Forgotten Luna",
+   "tag": "C86",
+   "power": 93500800
+  },
+  {
+   "name": "Queen §1",
+   "tag": "TCO",
+   "power": 93319518
+  },
+  {
+   "name": "Ol Mate",
+   "tag": "KTA",
+   "power": 93177403
+  },
+  {
+   "name": "Killa Koolaid",
+   "tag": "W8F",
+   "power": 93011590
+  },
+  {
+   "name": "Orion",
+   "tag": "FYk",
+   "power": 92683960
+  },
+  {
+   "name": "Paul 76",
+   "tag": "KTA",
+   "power": 92146935
+  },
+  {
+   "name": "Boss Baby",
+   "tag": "W8F",
+   "power": 92092408
+  },
+  {
+   "name": "يماني YN",
+   "tag": "W8F",
+   "power": 92010903
+  },
+  {
+   "name": "rocio",
+   "tag": "A86",
+   "power": 91955182
+  },
+  {
+   "name": "JEAR'Z",
+   "tag": "KTA",
+   "power": 91935958
+  },
+  {
+   "name": "Coleman",
+   "tag": "C86",
+   "power": 91868206
+  },
+  {
+   "name": "MsVee",
+   "tag": "T86",
+   "power": 91815836
+  },
+  {
+   "name": "xEMx",
+   "tag": "D8F",
+   "power": 91285272
+  },
+  {
+   "name": "المرهب",
+   "tag": "KTA",
+   "power": 91105198
+  },
+  {
+   "name": "Maierlys",
+   "tag": "D8F",
+   "power": 90924887
+  },
+  {
+   "name": "ملك المماليك",
+   "tag": "KTA",
+   "power": 90759783
+  },
+  {
+   "name": "Farouk Egyption",
+   "tag": "c86",
+   "power": 90646339
+  },
+  {
+   "name": "Jejo2202",
+   "tag": "T86",
+   "power": 90517374
+  },
+  {
+   "name": "Smuge24",
+   "tag": "T86",
+   "power": 90276468
+  },
+  {
+   "name": "Bruce",
+   "tag": "C86",
+   "power": 89852850
+  },
+  {
+   "name": "Jean",
+   "tag": "W86",
+   "power": 89803422
+  },
+  {
+   "name": "AnThUaM",
+   "tag": "C86",
+   "power": 89681469
+  },
+  {
+   "name": "LIZMAR300",
+   "tag": "C86",
+   "power": 89474656
+  },
+  {
+   "name": "Beans 2020",
+   "tag": "T86",
+   "power": 89264626
+  },
+  {
+   "name": "Jaxyj",
+   "tag": "TCO",
+   "power": 89114191
+  },
+  {
+   "name": "Valdrak Farm",
+   "tag": "86a",
+   "power": 88878058
+  },
+  {
+   "name": "Marroking",
+   "tag": "W8F",
+   "power": 88869450
+  },
+  {
+   "name": "Soldierboy",
+   "tag": "TCO",
+   "power": 88672960
+  },
+  {
+   "name": "Drew",
+   "tag": "C86",
+   "power": 88326856
+  },
+  {
+   "name": "Metal Roost",
+   "tag": "C86",
+   "power": 88261574
+  },
+  {
+   "name": "Jnino1010",
+   "tag": "BOB",
+   "power": 88234648
+  },
+  {
+   "name": "Zender",
+   "tag": "C86",
+   "power": 87535741
+  },
+  {
+   "name": "Ouch21!",
+   "tag": "A86",
+   "power": 87467935
+  },
+  {
+   "name": "CrisPC",
+   "tag": "C86",
+   "power": 87320952
+  },
+  {
+   "name": "Maneking1000",
+   "tag": "evn",
+   "power": 87229037
+  },
+  {
+   "name": "Lord PapaDom",
+   "tag": "C86",
+   "power": 87129108
+  },
+  {
+   "name": "Boosh",
+   "tag": "A86",
+   "power": 86891998
+  },
+  {
+   "name": "حيدر",
+   "tag": "W8F",
+   "power": 86764185
+  },
+  {
+   "name": "FloribethCR",
+   "tag": "C86",
+   "power": 86612919
+  },
+  {
+   "name": "METEHAN_",
+   "tag": "KTA",
+   "power": 86370119
+  },
+  {
+   "name": "Lord Bond 007",
+   "tag": "c86",
+   "power": 86298732
+  },
+  {
+   "name": "MiniHanaʕꈍᴥꈍʔ",
+   "tag": "86a",
+   "power": 86050009
+  },
+  {
+   "name": "Reed03",
+   "tag": "C86",
+   "power": 85812151
+  },
+  {
+   "name": "Msn",
+   "tag": "C86",
+   "power": 85755729
+  },
+  {
+   "name": "닥수르",
+   "tag": "D86",
+   "power": 85635418
+  },
+  {
+   "name": "Lil Storm",
+   "tag": "A86",
+   "power": 85591824
+  },
+  {
+   "name": "a Player",
+   "tag": "T86",
+   "power": 85320478
+  },
+  {
+   "name": "DummyMe86",
+   "tag": "D86",
+   "power": 85270278
+  },
+  {
+   "name": "kart",
+   "tag": "T86",
+   "power": 85187679
+  },
+  {
+   "name": "Bam182",
+   "tag": "A86",
+   "power": 84471260
+  },
+  {
+   "name": "GRINDELWALD °",
+   "tag": "W8F",
+   "power": 84285944
+  },
+  {
+   "name": "FioJay",
+   "tag": "T86",
+   "power": 84193278
+  },
+  {
+   "name": "omi",
+   "tag": "ZRX",
+   "power": 84183580
+  },
+  {
+   "name": "Dilshara",
+   "tag": "W86",
+   "power": 83998433
+  },
+  {
+   "name": "LADA KU AIDA",
+   "tag": "A86",
+   "power": 83995712
+  },
+  {
+   "name": "IVALUNACR",
+   "tag": "W86",
+   "power": 83746140
+  },
+  {
+   "name": "ScottishD4ve",
+   "tag": "D86",
+   "power": 83223917
+  },
+  {
+   "name": "Darcoss",
+   "tag": "C86",
+   "power": 83199498
+  },
+  {
+   "name": "JoHn 3:16",
+   "tag": "D86",
+   "power": 81952795
+  },
+  {
+   "name": "OrangeFarm",
+   "tag": "KVK",
+   "power": 81754871
+  },
+  {
+   "name": "Fujoshi",
+   "tag": "W86",
+   "power": 81700539
+  },
+  {
+   "name": "Smol Özzieᵂᴬᵂ",
+   "tag": "86W",
+   "power": 81353746
+  },
+  {
+   "name": "GrumpySha02",
+   "tag": "FYk",
+   "power": 81309834
+  },
+  {
+   "name": "merlininberlin",
+   "tag": "D86",
+   "power": 80799807
+  },
+  {
+   "name": "Drako",
+   "tag": "W86",
+   "power": 80481084
+  },
+  {
+   "name": "SOYLU",
+   "tag": "D8F",
+   "power": 80398225
+  },
+  {
+   "name": "joojays",
+   "tag": "W86",
+   "power": 80314798
+  },
+  {
+   "name": "POP",
+   "tag": "C86",
+   "power": 80065720
+  },
+  {
+   "name": "Lilu",
+   "tag": "T86",
+   "power": 79998733
+  },
+  {
+   "name": "Duque de leyva",
+   "tag": "C86",
+   "power": 79747995
+  },
+  {
+   "name": "alexandru",
+   "tag": "WkZ",
+   "power": 79696961
+  },
+  {
+   "name": "Skarlett Moon",
+   "tag": "W8F",
+   "power": 79451652
+  },
+  {
+   "name": "DarthVader",
+   "tag": "86a",
+   "power": 78737659
+  },
+  {
+   "name": "Cinnamoyel",
+   "tag": "T86",
+   "power": 78619827
+  },
+  {
+   "name": "Eusoj",
+   "tag": "FYk",
+   "power": 78066416
+  },
+  {
+   "name": "REYMIT",
+   "tag": "W86",
+   "power": 77869220
+  },
+  {
+   "name": "Gandelf",
+   "tag": "TCO",
+   "power": 77139710
+  },
+  {
+   "name": "alsgh01",
+   "tag": "VeA",
+   "power": 77044596
+  },
+  {
+   "name": "The Yoshi",
+   "tag": "W8F",
+   "power": 76812619
+  },
+  {
+   "name": "WESLEY",
+   "tag": "W86",
+   "power": 76741955
+  },
+  {
+   "name": "KewelJewel",
+   "tag": "T86",
+   "power": 76694994
+  },
+  {
+   "name": "AngkeR II",
+   "tag": "D8F",
+   "power": 76633682
+  },
+  {
+   "name": "lord deibys007",
+   "tag": "W86",
+   "power": 76573858
+  },
+  {
+   "name": "Yawn",
+   "tag": "KTA",
+   "power": 76572123
+  },
+  {
+   "name": "The Dark Web",
+   "tag": "T86",
+   "power": 76174222
+  },
+  {
+   "name": "Şef İk",
+   "tag": "TCO",
+   "power": 75514899
+  },
+  {
+   "name": "PrimalHuntress",
+   "tag": "A86",
+   "power": 75458239
+  },
+  {
+   "name": "LordThales",
+   "tag": "eBv",
+   "power": 75373702
+  },
+  {
+   "name": "CHICKEN Joe",
+   "tag": "KTA",
+   "power": 75348847
+  },
+  {
+   "name": "Star Souls",
+   "tag": "W86",
+   "power": 75343196
+  },
+  {
+   "name": "Éline",
+   "tag": "T86",
+   "power": 75289880
+  },
+  {
+   "name": "Jesse1886",
+   "tag": "A86",
+   "power": 74515920
+  },
+  {
+   "name": "King Hi6B",
+   "tag": "C86",
+   "power": 74457474
+  },
+  {
+   "name": "Ronmighty",
+   "tag": "bsG",
+   "power": 74382723
+  },
+  {
+   "name": "Sting0210",
+   "tag": "W8F",
+   "power": 74313403
+  },
+  {
+   "name": "SamehAlex",
+   "tag": "T86",
+   "power": 74154943
+  },
+  {
+   "name": "ONE ABOVE ALL",
+   "tag": "c86",
+   "power": 74118501
+  },
+  {
+   "name": "Augusto",
+   "tag": "D86",
+   "power": 74014130
+  },
+  {
+   "name": "dallae",
+   "tag": "KTA",
+   "power": 73738296
+  },
+  {
+   "name": "Piggy bank AVA",
+   "tag": "D8F",
+   "power": 73284919
+  },
+  {
+   "name": "_Cerkes_",
+   "tag": "W86",
+   "power": 72879747
+  },
+  {
+   "name": "cvking12345",
+   "tag": "W86",
+   "power": 72870900
+  },
+  {
+   "name": "mckins",
+   "tag": "KVK",
+   "power": 72805049
+  },
+  {
+   "name": "mike0316",
+   "tag": "W8F",
+   "power": 72246731
+  },
+  {
+   "name": "Sparhawk",
+   "tag": "W8F",
+   "power": 71931571
+  },
+  {
+   "name": "바라만",
+   "tag": "A86",
+   "power": 71890014
+  },
+  {
+   "name": "Conqueror",
+   "tag": "W8F",
+   "power": 71864316
+  },
+  {
+   "name": "Nouveaux23",
+   "tag": "TCO",
+   "power": 71782079
+  },
+  {
+   "name": "anthecoldplayer",
+   "tag": "KTA",
+   "power": 71746179
+  },
+  {
+   "name": "Argentus",
+   "tag": "C86",
+   "power": 71743073
+  },
+  {
+   "name": "forever",
+   "tag": "KTA",
+   "power": 71373617
+  },
+  {
+   "name": "도도맹",
+   "tag": "W86",
+   "power": 71081357
+  },
+  {
+   "name": "VIVI",
+   "tag": "W86",
+   "power": 70810058
+  },
+  {
+   "name": "2om6rit4",
+   "tag": "D8F",
+   "power": 70804641
+  },
+  {
+   "name": "Boulkin",
+   "tag": "86W",
+   "power": 70717974
+  },
+  {
+   "name": "KingMaximus",
+   "tag": "86W",
+   "power": 70530008
+  },
+  {
+   "name": "Luz25",
+   "tag": "T86",
+   "power": 70404317
+  },
+  {
+   "name": "PinkyFay",
+   "tag": "T86",
+   "power": 70269776
+  },
+  {
+   "name": "AniiLaurii",
+   "tag": "KTA",
+   "power": 69935807
+  },
+  {
+   "name": "GeneralZ",
+   "tag": "W8F",
+   "power": 69843516
+  },
+  {
+   "name": "memo 2",
+   "tag": "W8F",
+   "power": 69484742
+  },
+  {
+   "name": "MarioJr",
+   "tag": "W86",
+   "power": 69175071
+  },
+  {
+   "name": "Xifos",
+   "tag": "T86",
+   "power": 68960828
+  },
+  {
+   "name": "gabizethy005",
+   "tag": "D8F",
+   "power": 68815930
+  },
+  {
+   "name": "Chepe",
+   "tag": "T86",
+   "power": 68374913
+  },
+  {
+   "name": "Lord Voldemort55",
+   "tag": "KTA",
+   "power": 68330806
+  },
+  {
+   "name": "Salty_RN",
+   "tag": "A86",
+   "power": 68292309
+  },
+  {
+   "name": "Drb",
+   "tag": "86D",
+   "power": 68186023
+  },
+  {
+   "name": "Flames Arena",
+   "tag": "W86",
+   "power": 67821159
+  },
+  {
+   "name": "주주주",
+   "tag": "TCO",
+   "power": 67554440
+  },
+  {
+   "name": "Emperor_2",
+   "tag": "C86",
+   "power": 67524278
+  },
+  {
+   "name": "Moms House",
+   "tag": "WgA",
+   "power": 67218676
+  },
+  {
+   "name": "Soto",
+   "tag": "C86",
+   "power": 67196141
+  },
+  {
+   "name": "Valkyra",
+   "tag": "W8F",
+   "power": 67138656
+  },
+  {
+   "name": "Kitty",
+   "tag": "KTA",
+   "power": 67045543
+  },
+  {
+   "name": "aymanxp",
+   "tag": "C86",
+   "power": 66939940
+  },
+  {
+   "name": "Adam_",
+   "tag": "86W",
+   "power": 66780955
+  },
+  {
+   "name": "CoachCarlos#62",
+   "tag": "VeA",
+   "power": 66541266
+  },
+  {
+   "name": "Muateetee",
+   "tag": "KTA",
+   "power": 66174995
+  },
+  {
+   "name": "D4Ny Apx",
+   "tag": "86D",
+   "power": 66019154
+  },
+  {
+   "name": "kira25",
+   "tag": "T86",
+   "power": 65904167
+  },
+  {
+   "name": "Fatihçi",
+   "tag": "KVK",
+   "power": 65821265
+  },
+  {
+   "name": "༺۝RÖN۝༻",
+   "tag": "KTA",
+   "power": 65389909
+  },
+  {
+   "name": "iShutOuTz",
+   "tag": "W8F",
+   "power": 65298472
+  },
+  {
+   "name": "lord289608917",
+   "tag": "T86",
+   "power": 65212379
+  },
+  {
+   "name": "Stellar",
+   "tag": "W8F",
+   "power": 65013883
+  },
+  {
+   "name": "Pke",
+   "tag": "saX",
+   "power": 64960424
+  },
+  {
+   "name": "Nabuchodonozor",
+   "tag": "KTA",
+   "power": 64617313
+  },
+  {
+   "name": "littlepita",
+   "tag": "86W",
+   "power": 64501707
+  },
+  {
+   "name": "Kara Thrace",
+   "tag": "W8F",
+   "power": 64029543
+  },
+  {
+   "name": "BLACNITE",
+   "tag": "W8F",
+   "power": 63899222
+  },
+  {
+   "name": "Gearbooster",
+   "tag": "KTA",
+   "power": 63568793
+  },
+  {
+   "name": "Lord of Lords",
+   "tag": "KTA",
+   "power": 63459395
+  },
+  {
+   "name": "Bombur345",
+   "tag": "BOB",
+   "power": 63149599
+  },
+  {
+   "name": "Jonas13",
+   "tag": "W86",
+   "power": 63095201
+  },
+  {
+   "name": "SugarRush",
+   "tag": "KTA",
+   "power": 62852292
+  },
+  {
+   "name": "NinaValnás",
+   "tag": "D8F",
+   "power": 62635883
+  },
+  {
+   "name": "moatasim",
+   "tag": "C86",
+   "power": 62505911
+  },
+  {
+   "name": "SE55LE",
+   "tag": "T86",
+   "power": 62327140
+  },
+  {
+   "name": "Lady S",
+   "tag": "D86",
+   "power": 62074156
+  },
+  {
+   "name": "Thro",
+   "tag": "Fha",
+   "power": 62069514
+  },
+  {
+   "name": "thistledoᴵᴿᴮ",
+   "tag": "c86",
+   "power": 62019891
+  },
+  {
+   "name": "HJJ6",
+   "tag": "D8F",
+   "power": 61571800
+  },
+  {
+   "name": "Mush2030",
+   "tag": "TCO",
+   "power": 61239070
+  },
+  {
+   "name": "LittlePupi",
+   "tag": "A86",
+   "power": 61131853
+  },
+  {
+   "name": "MasterT",
+   "tag": "FYk",
+   "power": 61118666
+  },
+  {
+   "name": "NLYTN",
+   "tag": "W8F",
+   "power": 61094809
+  },
+  {
+   "name": "風飄渺",
+   "tag": "D8F",
+   "power": 61074944
+  },
+  {
+   "name": "Luc@S King_Titan",
+   "tag": "C86",
+   "power": 60898218
+  },
+  {
+   "name": "Repsyrion",
+   "tag": "A86",
+   "power": 60875348
+  },
+  {
+   "name": "BeansMcQueen's",
+   "tag": "TCO",
+   "power": 60728143
+  },
+  {
+   "name": "mike litzwet",
+   "tag": "D8F",
+   "power": 60723158
+  },
+  {
+   "name": "abo amer",
+   "tag": "C86",
+   "power": 60029956
+  },
+  {
+   "name": "petty0418",
+   "tag": "W8F",
+   "power": 59801417
+  },
+  {
+   "name": "Orus Spark xv",
+   "tag": "T86",
+   "power": 59528600
+  },
+  {
+   "name": "abed hkalid",
+   "tag": "C86",
+   "power": 59460022
+  },
+  {
+   "name": "kacedragoon",
+   "tag": "C86",
+   "power": 58879933
+  },
+  {
+   "name": "Beast of Badland",
+   "tag": "Ccc",
+   "power": 58830181
+  },
+  {
+   "name": "Kiru",
+   "tag": "W8F",
+   "power": 58306255
+  },
+  {
+   "name": "elprimofeliz",
+   "tag": "WkZ",
+   "power": 58064056
+  },
+  {
+   "name": "Radaghast",
+   "tag": "TCO",
+   "power": 58016126
+  },
+  {
+   "name": "Nongzaa",
+   "tag": "86D",
+   "power": 57991908
+  },
+  {
+   "name": "DragonWolf",
+   "tag": "D8F",
+   "power": 57945002
+  },
+  {
+   "name": "lord290526305",
+   "tag": "zPg",
+   "power": 57807827
+  },
+  {
+   "name": "Yuhsuan",
+   "tag": "KVK",
+   "power": 57749207
+  },
+  {
+   "name": "Primal Hunter",
+   "tag": "A86",
+   "power": 57496452
+  },
+  {
+   "name": "lord med",
+   "tag": "C86",
+   "power": 57269974
+  },
+  {
+   "name": "Gangrene",
+   "tag": "T86",
+   "power": 57207470
+  },
+  {
+   "name": "酥酥 gntsuosu",
+   "tag": "T86",
+   "power": 56983442
+  },
+  {
+   "name": "Marcos T",
+   "tag": "qqj",
+   "power": 56982856
+  },
+  {
+   "name": "XXX",
+   "tag": "A86",
+   "power": 56952168
+  },
+  {
+   "name": "Leonardo D Cateo",
+   "tag": "TCO",
+   "power": 56807479
+  },
+  {
+   "name": "HHHR",
+   "tag": "KVK",
+   "power": 56756619
+  },
+  {
+   "name": "Kiwi",
+   "tag": "KTA",
+   "power": 56749590
+  },
+  {
+   "name": "Mihawk",
+   "tag": "W8F",
+   "power": 56612519
+  },
+  {
+   "name": "BlackPlague",
+   "tag": "T86",
+   "power": 56293748
+  },
+  {
+   "name": "土城村长",
+   "tag": "C86",
+   "power": 55757805
+  },
+  {
+   "name": "Mimalski1337",
+   "tag": "KTA",
+   "power": 55068581
+  },
+  {
+   "name": "Schuchmann",
+   "tag": "KVK",
+   "power": 54626534
+  },
+  {
+   "name": "JoelFN",
+   "tag": "W8F",
+   "power": 54465832
+  },
+  {
+   "name": "92H O S S A M",
+   "tag": "W8F",
+   "power": 54465705
+  },
+  {
+   "name": "Stryker13",
+   "tag": "C86",
+   "power": 54255371
+  },
+  {
+   "name": "Mikey",
+   "tag": "KTA",
+   "power": 54202078
+  },
+  {
+   "name": "lord voldy",
+   "tag": "IRN",
+   "power": 54054026
+  },
+  {
+   "name": "mdfaridsuradi",
+   "tag": "WkZ",
+   "power": 53948261
+  },
+  {
+   "name": "Big Goat",
+   "tag": "T86",
+   "power": 53945388
+  },
+  {
+   "name": "Aryan 0709",
+   "tag": "c86",
+   "power": 53876028
+  },
+  {
+   "name": "Rome16Farm",
+   "tag": "86a",
+   "power": 53860787
+  },
+  {
+   "name": "Lord Burrito",
+   "tag": "TCO",
+   "power": 53815613
+  },
+  {
+   "name": "papa pong",
+   "tag": "D8F",
+   "power": 53739996
+  },
+  {
+   "name": "xSkeptroNx",
+   "tag": "KTa",
+   "power": 53166263
+  },
+  {
+   "name": "bebert97",
+   "tag": "KVK",
+   "power": 53144133
+  },
+  {
+   "name": "lord289690483",
+   "tag": "C86",
+   "power": 53140549
+  },
+  {
+   "name": "ALFA 1",
+   "tag": "C86",
+   "power": 53072066
+  },
+  {
+   "name": "Little Lav",
+   "tag": "TCO",
+   "power": 53014265
+  },
+  {
+   "name": "Vicky",
+   "tag": "T86",
+   "power": 52889943
+  },
+  {
+   "name": "Ali16 king",
+   "tag": "C86",
+   "power": 52791606
+  },
+  {
+   "name": "Yumyum",
+   "tag": "vPj",
+   "power": 52720892
+  },
+  {
+   "name": "Pina",
+   "tag": "86W",
+   "power": 52666539
+  },
+  {
+   "name": "lord292934659",
+   "tag": "86D",
+   "power": 52537377
+  },
+  {
+   "name": "lord291771216",
+   "tag": "W8F",
+   "power": 52142948
+  },
+  {
+   "name": "lord293098201",
+   "tag": "TCO",
+   "power": 51902583
+  },
+  {
+   "name": "SamChisolm",
+   "tag": "C86",
+   "power": 51818814
+  },
+  {
+   "name": "~69Forever~",
+   "tag": "T86",
+   "power": 51549069
+  },
+  {
+   "name": "WINE",
+   "tag": "D8F",
+   "power": 51539599
+  },
+  {
+   "name": "Marukaro",
+   "tag": "c86",
+   "power": 51309248
+  },
+  {
+   "name": "Smol Andy ⓦⓘⓝ",
+   "tag": "86W",
+   "power": 51293788
+  },
+  {
+   "name": "Reydar",
+   "tag": "TCO",
+   "power": 51287029
+  },
+  {
+   "name": "probleman_80",
+   "tag": "C86",
+   "power": 51235623
+  },
+  {
+   "name": "Only JESUS Saves",
+   "tag": "T86",
+   "power": 50995117
+  },
+  {
+   "name": "كردي 4",
+   "tag": "D8F",
+   "power": 50848778
+  },
+  {
+   "name": "Stellar farm",
+   "tag": "W8F",
+   "power": 50801669
+  },
+  {
+   "name": "ᴠᴇʟsᴇʀɢᴇᴀɴᴛ",
+   "tag": "C86",
+   "power": 50789210
+  },
+  {
+   "name": "haaz",
+   "tag": "T86",
+   "power": 50685200
+  },
+  {
+   "name": "ghost pipps",
+   "tag": "TCO",
+   "power": 50436433
+  },
+  {
+   "name": "Persa",
+   "tag": "X86",
+   "power": 50307409
+  },
+  {
+   "name": "April30Hitlr 45",
+   "tag": "KTA",
+   "power": 50303482
+  },
+  {
+   "name": "scrappy",
+   "tag": "C86",
+   "power": 50129079
+  },
+  {
+   "name": "KIngNash",
+   "tag": "C86",
+   "power": 50110120
+  },
+  {
+   "name": "GrimRequiem",
+   "tag": "TCO",
+   "power": 50037630
+  },
+  {
+   "name": "KERBERUS",
+   "tag": "J77",
+   "power": 49777444
+  },
+  {
+   "name": "GG54",
+   "tag": "W8F",
+   "power": 49776903
+  },
+  {
+   "name": "MeToo",
+   "tag": "FYk",
+   "power": 49631966
+  },
+  {
+   "name": "Lord JC",
+   "tag": "KVK",
+   "power": 49558674
+  },
+  {
+   "name": "LIZANA2026",
+   "tag": "bQH",
+   "power": 49319984
+  },
+  {
+   "name": "dudu",
+   "tag": "FYk",
+   "power": 49155286
+  },
+  {
+   "name": "mauzahin47",
+   "tag": "T86",
+   "power": 49110086
+  },
+  {
+   "name": "Isla Vanel",
+   "tag": "W8F",
+   "power": 48867136
+  },
+  {
+   "name": "Easttx1217",
+   "tag": "86a",
+   "power": 48417675
+  },
+  {
+   "name": "Bolo",
+   "tag": "IRN",
+   "power": 48372749
+  },
+  {
+   "name": "StephenQ",
+   "tag": "D8F",
+   "power": 48362690
+  },
+  {
+   "name": "Mohammed Ira",
+   "tag": "KTA",
+   "power": 48247831
+  },
+  {
+   "name": "l Si l",
+   "tag": "KTA",
+   "power": 48221496
+  },
+  {
+   "name": "lord292950698",
+   "tag": "D8F",
+   "power": 47964040
+  },
+  {
+   "name": "kingAlexander111",
+   "tag": "86D",
+   "power": 47949364
+  },
+  {
+   "name": "Put3Ska",
+   "tag": "KTa",
+   "power": 47886538
+  },
+  {
+   "name": "Baby Bossy",
+   "tag": "T86",
+   "power": 47852436
+  },
+  {
+   "name": "Baby B",
+   "tag": "86W",
+   "power": 47761912
+  },
+  {
+   "name": "nibble",
+   "tag": "86W",
+   "power": 47406638
+  },
+  {
+   "name": "BECKMAN",
+   "tag": "C86",
+   "power": 47263711
+  },
+  {
+   "name": "kavzie",
+   "tag": "T86",
+   "power": 47250031
+  },
+  {
+   "name": "King Jim",
+   "tag": "D8F",
+   "power": 47227292
+  },
+  {
+   "name": "Alukard",
+   "tag": "KTa",
+   "power": 47097352
+  },
+  {
+   "name": "Jackieboi",
+   "tag": "ZCz",
+   "power": 46992682
+  },
+  {
+   "name": "specialist gold",
+   "tag": "TCO",
+   "power": 46880534
+  },
+  {
+   "name": "CAMISA10",
+   "tag": "W8F",
+   "power": 46833828
+  },
+  {
+   "name": "LDq",
+   "tag": "KTA",
+   "power": 46665142
+  },
+  {
+   "name": "Baby irx",
+   "tag": "D8F",
+   "power": 46574689
+  },
+  {
+   "name": "Rex",
+   "tag": "KVK",
+   "power": 46427472
+  },
+  {
+   "name": "alp",
+   "tag": "KVK",
+   "power": 46354509
+  },
+  {
+   "name": "BEBE",
+   "tag": "IRN",
+   "power": 45684457
+  },
+  {
+   "name": "tasuke",
+   "tag": "W8F",
+   "power": 45648846
+  },
+  {
+   "name": "blodidt",
+   "tag": "KTA",
+   "power": 45471965
+  },
+  {
+   "name": "Galadriel",
+   "tag": "TCO",
+   "power": 45024590
+  },
+  {
+   "name": "마음만고투럭",
+   "tag": "86W",
+   "power": 44917914
+  },
+  {
+   "name": "lord290935887",
+   "tag": "W8F",
+   "power": 44821127
+  },
+  {
+   "name": "ASIA",
+   "tag": "c86",
+   "power": 44592241
+  },
+  {
+   "name": "Amaris",
+   "tag": "W8F",
+   "power": 44497470
+  },
+  {
+   "name": "마움만고투력",
+   "tag": "86W",
+   "power": 44328858
+  },
+  {
+   "name": "Thorn",
+   "tag": "Ccc",
+   "power": 44176836
+  },
+  {
+   "name": "Rrro",
+   "tag": "BOB",
+   "power": 44139954
+  },
+  {
+   "name": "Lord Subaie",
+   "tag": "86a",
+   "power": 44029294
+  },
+  {
+   "name": "sherif _620",
+   "tag": "BOB",
+   "power": 43967105
+  },
+  {
+   "name": "TheBartender",
+   "tag": "T86",
+   "power": 43886509
+  },
+  {
+   "name": "Lil Wienis",
+   "tag": "KVK",
+   "power": 43676210
+  },
+  {
+   "name": "Reliant",
+   "tag": "A86",
+   "power": 43464352
+  },
+  {
+   "name": "Metok",
+   "tag": "KVK",
+   "power": 43399883
+  },
+  {
+   "name": "Dionis",
+   "tag": "IRN",
+   "power": 43138353
+  },
+  {
+   "name": "anuu",
+   "tag": "STC",
+   "power": 43095702
+  },
+  {
+   "name": "Bibibis",
+   "tag": "KTA",
+   "power": 43015316
+  },
+  {
+   "name": "Kuscheldecke",
+   "tag": "KTA",
+   "power": 42741040
+  },
+  {
+   "name": "E R E N ᴷ ᵀ ᴬ",
+   "tag": "KTA",
+   "power": 42453988
+  },
+  {
+   "name": "AlanmanKing",
+   "tag": "W8F",
+   "power": 42230920
+  },
+  {
+   "name": "Ahmet",
+   "tag": "KTA",
+   "power": 42152478
+  },
+  {
+   "name": "Lovepreet singh",
+   "tag": "86D",
+   "power": 42104105
+  },
+  {
+   "name": "Emineeee",
+   "tag": "KTa",
+   "power": 41918110
+  },
+  {
+   "name": "Dripping Wet",
+   "tag": "W8F",
+   "power": 41756449
+  },
+  {
+   "name": "comicalstar",
+   "tag": "BOB",
+   "power": 41555524
+  },
+  {
+   "name": "Renish",
+   "tag": "KTA",
+   "power": 40733788
+  },
+  {
+   "name": "Conor goat67",
+   "tag": "C86",
+   "power": 40447204
+  },
+  {
+   "name": "J3tt",
+   "tag": "86a",
+   "power": 40325554
+  },
+  {
+   "name": "SADQ",
+   "tag": "C86",
+   "power": 40321342
+  },
+  {
+   "name": "Lord JMAqee",
+   "tag": "FYk",
+   "power": 40303856
+  },
+  {
+   "name": "Olaa1816",
+   "tag": "KTA",
+   "power": 39685730
+  },
+  {
+   "name": ":D :D",
+   "tag": "86D",
+   "power": 39214100
+  },
+  {
+   "name": "Sir little john",
+   "tag": "T86",
+   "power": 39088610
+  },
+  {
+   "name": "Princesita",
+   "tag": "86D",
+   "power": 38997792
+  },
+  {
+   "name": "lord292000397",
+   "tag": "TCO",
+   "power": 38988760
+  },
+  {
+   "name": "Bad Acid",
+   "tag": "c86",
+   "power": 38963484
+  },
+  {
+   "name": "loadsa",
+   "tag": "WgA",
+   "power": 38810133
+  },
+  {
+   "name": "Andy_",
+   "tag": "KTA",
+   "power": 38148638
+  },
+  {
+   "name": "Jgr",
+   "tag": "KVK",
+   "power": 37821539
+  },
+  {
+   "name": "vEx",
+   "tag": "86W",
+   "power": 37688599
+  },
+  {
+   "name": "Duvy",
+   "tag": "A86",
+   "power": 37420862
+  },
+  {
+   "name": "Black goat",
+   "tag": "KTA",
+   "power": 36981760
+  },
+  {
+   "name": "Emrefatmanur",
+   "tag": "W8F",
+   "power": 36931243
+  },
+  {
+   "name": "visale",
+   "tag": "WkZ",
+   "power": 36866343
+  },
+  {
+   "name": "Cha",
+   "tag": "IRN",
+   "power": 36808596
+  },
+  {
+   "name": "Momo",
+   "tag": "TCO",
+   "power": 36637510
+  },
+  {
+   "name": "Abung",
+   "tag": "W8F",
+   "power": 36349604
+  },
+  {
+   "name": "Pikachu",
+   "tag": "W8F",
+   "power": 36290663
+  },
+  {
+   "name": "Dede",
+   "tag": "TGD",
+   "power": 36285193
+  },
+  {
+   "name": "Aziz2",
+   "tag": "T86",
+   "power": 36191895
+  },
+  {
+   "name": "Adi1008",
+   "tag": "FYk",
+   "power": 36168609
+  },
+  {
+   "name": "bole",
+   "tag": "TCO",
+   "power": 36041286
+  },
+  {
+   "name": "Aceyy",
+   "tag": "W8F",
+   "power": 35992274
+  },
+  {
+   "name": "CountessChurro",
+   "tag": "TCO",
+   "power": 35508647
+  },
+  {
+   "name": "●I●V●Y●",
+   "tag": "86W",
+   "power": 35326173
+  },
+  {
+   "name": "Bigheadbfr",
+   "tag": "C86",
+   "power": 35310712
+  },
+  {
+   "name": "Naninhokin",
+   "tag": "eBv",
+   "power": 35289617
+  },
+  {
+   "name": "Winter_is_here",
+   "tag": "KTA",
+   "power": 35249293
+  },
+  {
+   "name": "2018",
+   "tag": "666",
+   "power": 35226093
+  },
+  {
+   "name": "RSQ",
+   "tag": "C86",
+   "power": 34975295
+  },
+  {
+   "name": "TheB1AckStar72",
+   "tag": "c86",
+   "power": 34904774
+  },
+  {
+   "name": "I'M LM ༒BALAN",
+   "tag": "TCO",
+   "power": 34897233
+  },
+  {
+   "name": "Bfigs",
+   "tag": "TCO",
+   "power": 34831242
+  },
+  {
+   "name": "MakkaMann",
+   "tag": "KTA",
+   "power": 34801117
+  },
+  {
+   "name": "tana009",
+   "tag": "J77",
+   "power": 34666743
+  },
+  {
+   "name": "good good",
+   "tag": "86a",
+   "power": 34614050
+  },
+  {
+   "name": "Justice",
+   "tag": "D8F",
+   "power": 34510299
+  },
+  {
+   "name": "William",
+   "tag": "86D",
+   "power": 34341642
+  },
+  {
+   "name": "Anii",
+   "tag": "KTa",
+   "power": 34090025
+  },
+  {
+   "name": "pintao",
+   "tag": "qqj",
+   "power": 34054565
+  },
+  {
+   "name": "rrroo",
+   "tag": "BOB",
+   "power": 34037907
+  },
+  {
+   "name": "살려죠",
+   "tag": "86D",
+   "power": 34026593
+  },
+  {
+   "name": "Lokili",
+   "tag": "A86",
+   "power": 33975194
+  },
+  {
+   "name": "Loord",
+   "tag": "c86",
+   "power": 33959250
+  },
+  {
+   "name": "Kloppinator81",
+   "tag": "666",
+   "power": 33844892
+  },
+  {
+   "name": "comicalstar2",
+   "tag": "BOB",
+   "power": 33688260
+  },
+  {
+   "name": "Jabra",
+   "tag": "c86",
+   "power": 33662243
+  },
+  {
+   "name": "Adelady127",
+   "tag": "86D",
+   "power": 33280153
+  },
+  {
+   "name": "Little Dutch",
+   "tag": "86a",
+   "power": 33232488
+  },
+  {
+   "name": "Ninja",
+   "tag": "KTA",
+   "power": 33052199
+  },
+  {
+   "name": "lord290657089",
+   "tag": "WkZ",
+   "power": 32607949
+  },
+  {
+   "name": "Mylady kristel",
+   "tag": "C86",
+   "power": 32493482
+  },
+  {
+   "name": "efra",
+   "tag": "FYk",
+   "power": 32255311
+  },
+  {
+   "name": "Rvnjx10",
+   "tag": "c86",
+   "power": 32253670
+  },
+  {
+   "name": "FreeRangeRaccoon",
+   "tag": "D8F",
+   "power": 32010335
+  },
+  {
+   "name": "SoldierArsalan",
+   "tag": "KTA",
+   "power": 31865897
+  },
+  {
+   "name": "Samet Reis",
+   "tag": "666",
+   "power": 31814914
+  },
+  {
+   "name": "LordLorcas",
+   "tag": "86D",
+   "power": 31554851
+  },
+  {
+   "name": "Trip27",
+   "tag": "TCO",
+   "power": 31547840
+  },
+  {
+   "name": "Sam_Chisolm",
+   "tag": "86D",
+   "power": 31482073
+  },
+  {
+   "name": "gika 1996",
+   "tag": "W8F",
+   "power": 31360445
+  },
+  {
+   "name": "ChocoCaptain",
+   "tag": "C86",
+   "power": 31166357
+  },
+  {
+   "name": "Copenhagun",
+   "tag": "TCO",
+   "power": 31156149
+  },
+  {
+   "name": "탐라국",
+   "tag": "SUN",
+   "power": 31127273
+  },
+  {
+   "name": "Shady Shades",
+   "tag": "KTA",
+   "power": 31115925
+  },
+  {
+   "name": "Kristin",
+   "tag": "FYk",
+   "power": 30898520
+  },
+  {
+   "name": "Pedrochapadense",
+   "tag": "KTA",
+   "power": 30545922
+  },
+  {
+   "name": "Maximús",
+   "tag": "86D",
+   "power": 30412299
+  },
+  {
+   "name": "lord290804849",
+   "tag": "86a",
+   "power": 30320003
+  },
+  {
+   "name": "Winer",
+   "tag": "W8F",
+   "power": 30202208
+  },
+  {
+   "name": "Yas",
+   "tag": "86D",
+   "power": 30116383
+  },
+  {
+   "name": "MamaYeager",
+   "tag": "KTa",
+   "power": 29984175
+  },
+  {
+   "name": "Toopack",
+   "tag": "c86",
+   "power": 29982076
+  },
+  {
+   "name": "Pixie",
+   "tag": "W8F",
+   "power": 29949147
+  },
+  {
+   "name": "TequilaSunrise",
+   "tag": "c86",
+   "power": 29881069
+  },
+  {
+   "name": "Jonatan Martins",
+   "tag": "TGD",
+   "power": 29800552
+  },
+  {
+   "name": "BML2",
+   "tag": "86D",
+   "power": 29738460
+  },
+  {
+   "name": "SniperBait",
+   "tag": "FYk",
+   "power": 29655909
+  },
+  {
+   "name": "lord291525898",
+   "tag": "kDn",
+   "power": 29628276
+  },
+  {
+   "name": "Subbakuz",
+   "tag": "c86",
+   "power": 29537645
+  },
+  {
+   "name": "Tonymon260108",
+   "tag": "FYk",
+   "power": 29492618
+  },
+  {
+   "name": "Sofia",
+   "tag": "FYk",
+   "power": 29421787
+  },
+  {
+   "name": "Baby Novaz",
+   "tag": "86a",
+   "power": 29217264
+  },
+  {
+   "name": "goob",
+   "tag": "ues",
+   "power": 29059958
+  },
+  {
+   "name": "L1salbss",
+   "tag": "KTA",
+   "power": 28980544
+  },
+  {
+   "name": "Yonny27",
+   "tag": "KTA",
+   "power": 28971151
+  },
+  {
+   "name": "Baby Ann Emily",
+   "tag": "D8F",
+   "power": 28809178
+  },
+  {
+   "name": "Sir Night",
+   "tag": "KVK",
+   "power": 28667967
+  },
+  {
+   "name": "Miamen",
+   "tag": "TCO",
+   "power": 28494763
+  },
+  {
+   "name": "enstroyer",
+   "tag": "c86",
+   "power": 28326046
+  },
+  {
+   "name": "akim",
+   "tag": "KTA",
+   "power": 28307755
+  },
+  {
+   "name": "MILK",
+   "tag": "X86",
+   "power": 27821057
+  },
+  {
+   "name": "Baranhan",
+   "tag": "W8F",
+   "power": 27813656
+  },
+  {
+   "name": "Tenshito",
+   "tag": "KTa",
+   "power": 27513753
+  },
+  {
+   "name": "Princess Qıss",
+   "tag": "c86",
+   "power": 27408754
+  },
+  {
+   "name": "Mili",
+   "tag": "Ccc",
+   "power": 27328158
+  },
+  {
+   "name": "demon slayer24",
+   "tag": "KTA",
+   "power": 27293751
+  },
+  {
+   "name": "Mini Mr Wick",
+   "tag": "D8F",
+   "power": 27108273
+  },
+  {
+   "name": "LordVini",
+   "tag": "c86",
+   "power": 27068513
+  },
+  {
+   "name": "EMRAH 81",
+   "tag": "KVK",
+   "power": 26683192
+  },
+  {
+   "name": "Andrew",
+   "tag": "C86",
+   "power": 26672782
+  },
+  {
+   "name": "Little Tsuki 2",
+   "tag": "86a",
+   "power": 26649853
+  },
+  {
+   "name": "Chrollo",
+   "tag": "KTA",
+   "power": 26578153
+  },
+  {
+   "name": "Rion",
+   "tag": "86D",
+   "power": 26549724
+  },
+  {
+   "name": "Maxwell Lopes",
+   "tag": "W8F",
+   "power": 26358751
+  },
+  {
+   "name": "AVI _ FARM",
+   "tag": "86D",
+   "power": 26006320
+  },
+  {
+   "name": "Bingus",
+   "tag": "T86",
+   "power": 25936286
+  },
+  {
+   "name": "Gefehrlich",
+   "tag": "C86",
+   "power": 25842352
+  },
+  {
+   "name": "Ahmed",
+   "tag": "86D",
+   "power": 25810018
+  },
+  {
+   "name": "coordes",
+   "tag": "666",
+   "power": 25637660
+  },
+  {
+   "name": "Lil X",
+   "tag": "A86",
+   "power": 25444570
+  },
+  {
+   "name": "Lady Kate",
+   "tag": "86D",
+   "power": 25441924
+  },
+  {
+   "name": "TinyDemon Mira",
+   "tag": "A86",
+   "power": 25315486
+  },
+  {
+   "name": "Alaadhaouadi",
+   "tag": "86D",
+   "power": 24894171
+  },
+  {
+   "name": "Marmite",
+   "tag": "TCO",
+   "power": 24623313
+  },
+  {
+   "name": "Longy12",
+   "tag": "TCO",
+   "power": 24594661
+  },
+  {
+   "name": "Meerski",
+   "tag": "BOB",
+   "power": 24526292
+  },
+  {
+   "name": "lord327936272",
+   "tag": "86W",
+   "power": 24313953
+  },
+  {
+   "name": "Happy Ness",
+   "tag": "c86",
+   "power": 24270410
+  },
+  {
+   "name": "NOREGRETS BASIL",
+   "tag": "KTA",
+   "power": 24192514
+  },
+  {
+   "name": "TheoSpy II",
+   "tag": "T86",
+   "power": 24190877
+  },
+  {
+   "name": "Marcos ryan",
+   "tag": "Ccc",
+   "power": 24098913
+  },
+  {
+   "name": "Pimli Prentis",
+   "tag": "TCO",
+   "power": 24054967
+  },
+  {
+   "name": "krzylop jr",
+   "tag": "86D",
+   "power": 23895714
+  },
+  {
+   "name": "LadySugar1923",
+   "tag": "D8F",
+   "power": 23830123
+  },
+  {
+   "name": "The Muffin Man",
+   "tag": "86D",
+   "power": 23812195
+  },
+  {
+   "name": "Bledess69",
+   "tag": "bQH",
+   "power": 23788885
+  },
+  {
+   "name": "JoyBoyJr",
+   "tag": "86a",
+   "power": 23713206
+  },
+  {
+   "name": "AhmedMohamed",
+   "tag": "cCc",
+   "power": 23445649
+  },
+  {
+   "name": "0verHowke",
+   "tag": "W8F",
+   "power": 23159172
+  },
+  {
+   "name": "Fujo Chan",
+   "tag": "W8F",
+   "power": 23154629
+  },
+  {
+   "name": "Fürst Eisenherz",
+   "tag": "STC",
+   "power": 22822809
+  },
+  {
+   "name": "LaceChoco",
+   "tag": "T86",
+   "power": 22780720
+  },
+  {
+   "name": "여니하니",
+   "tag": "86D",
+   "power": 22753950
+  },
+  {
+   "name": "Thatch",
+   "tag": "TCO",
+   "power": 22431520
+  },
+  {
+   "name": "DaGoat",
+   "tag": "W8F",
+   "power": 22379740
+  },
+  {
+   "name": "Manash Lama",
+   "tag": "86a",
+   "power": 22061649
+  },
+  {
+   "name": "Benek",
+   "tag": "uXm",
+   "power": 21822913
+  },
+  {
+   "name": "LadyLuna",
+   "tag": "c86",
+   "power": 21601914
+  },
+  {
+   "name": "lord292476144",
+   "tag": "c86",
+   "power": 21588266
+  },
+  {
+   "name": "SIGMAThe69",
+   "tag": "KVK",
+   "power": 21355790
+  },
+  {
+   "name": "Gov JamPey",
+   "tag": "TCO",
+   "power": 21339713
+  },
+  {
+   "name": "Lord Shebe",
+   "tag": "AkC",
+   "power": 21068331
+  },
+  {
+   "name": "Ichiko",
+   "tag": "saX",
+   "power": 20972525
+  },
+  {
+   "name": "Pablo Mc Fly",
+   "tag": "WkZ",
+   "power": 20603446
+  },
+  {
+   "name": "LordKassange",
+   "tag": "W8F",
+   "power": 20580908
+  },
+  {
+   "name": "111Eldarion111",
+   "tag": "86D",
+   "power": 20459978
+  },
+  {
+   "name": "Nysos",
+   "tag": "86W",
+   "power": 20415982
+  },
+  {
+   "name": "Misty",
+   "tag": "86a",
+   "power": 20389303
+  },
+  {
+   "name": "Ammandea",
+   "tag": "TCO",
+   "power": 20332077
+  },
+  {
+   "name": "DarqDeviL",
+   "tag": "c86",
+   "power": 20228873
+  },
+  {
+   "name": "RaiderOne",
+   "tag": "Ccc",
+   "power": 20173780
+  },
+  {
+   "name": "lord289772494",
+   "tag": "TCO",
+   "power": 19985502
+  },
+  {
+   "name": "iyad",
+   "tag": "bPR",
+   "power": 19878899
+  },
+  {
+   "name": "oleh",
+   "tag": "WkZ",
+   "power": 19754686
+  },
+  {
+   "name": "~Sthef~",
+   "tag": "86W",
+   "power": 19561487
+  },
+  {
+   "name": "Mo Sabry",
+   "tag": "86a",
+   "power": 19486865
+  },
+  {
+   "name": "lord289674130",
+   "tag": "FYk",
+   "power": 19379539
+  },
+  {
+   "name": "Zéyra ༝༚༝༚",
+   "tag": "86W",
+   "power": 19128023
+  },
+  {
+   "name": "ChupameEstePenco",
+   "tag": "86a",
+   "power": 19123568
+  },
+  {
+   "name": "islam zad 2",
+   "tag": "D8F",
+   "power": 18974373
+  },
+  {
+   "name": "MOOOD1",
+   "tag": "D8F",
+   "power": 18935230
+  },
+  {
+   "name": "Gzchen1997",
+   "tag": "BOB",
+   "power": 18910239
+  },
+  {
+   "name": "Venorik",
+   "tag": "c86",
+   "power": 18878581
+  },
+  {
+   "name": "FioElOsoDeLace",
+   "tag": "C86",
+   "power": 18868824
+  },
+  {
+   "name": "◇jay◇",
+   "tag": "TCO",
+   "power": 18692430
+  },
+  {
+   "name": "Finli _O_Tego",
+   "tag": "TCO",
+   "power": 18650891
+  },
+  {
+   "name": "KingJulien",
+   "tag": "TCO",
+   "power": 18582954
+  },
+  {
+   "name": "Eos",
+   "tag": "BOB",
+   "power": 18512994
+  },
+  {
+   "name": "King Tosun",
+   "tag": "86D",
+   "power": 18353156
+  },
+  {
+   "name": "AnakPapua",
+   "tag": "vPj",
+   "power": 18330114
+  },
+  {
+   "name": "iTaLiToX",
+   "tag": "KTA",
+   "power": 18279174
+  },
+  {
+   "name": "little hormuz",
+   "tag": "86a",
+   "power": 18218194
+  },
+  {
+   "name": "xxLORY24xx",
+   "tag": "86a",
+   "power": 17714485
+  },
+  {
+   "name": "Anne de Bretagne",
+   "tag": "86a",
+   "power": 17670895
+  },
+  {
+   "name": "lord293213207",
+   "tag": "J77",
+   "power": 17670844
+  },
+  {
+   "name": "Claudem10",
+   "tag": "AkC",
+   "power": 17629688
+  },
+  {
+   "name": "Big whale",
+   "tag": "D8F",
+   "power": 17583835
+  },
+  {
+   "name": "LEOCF",
+   "tag": "c86",
+   "power": 17513697
+  },
+  {
+   "name": "heyalie",
+   "tag": "C86",
+   "power": 17450327
+  },
+  {
+   "name": "lord290214911",
+   "tag": "c86",
+   "power": 17238409
+  },
+  {
+   "name": "PR26",
+   "tag": "BBL",
+   "power": 17194658
+  },
+  {
+   "name": "lord291821020",
+   "tag": "IRN",
+   "power": 17147680
+  },
+  {
+   "name": "JGJxxx",
+   "tag": "86W",
+   "power": 17028809
+  },
+  {
+   "name": "Boosh Farms",
+   "tag": "86a",
+   "power": 17028639
+  },
+  {
+   "name": "Gonzales28",
+   "tag": "W8F",
+   "power": 16994204
+  },
+  {
+   "name": "dread",
+   "tag": "KTa",
+   "power": 16931114
+  },
+  {
+   "name": "Lîttlê Jhø§êp",
+   "tag": "D8F",
+   "power": 16745930
+  },
+  {
+   "name": "Onir2",
+   "tag": "D8F",
+   "power": 16722794
+  },
+  {
+   "name": "Elisha",
+   "tag": "c86",
+   "power": 16653833
+  },
+  {
+   "name": "Dinky1984",
+   "tag": "IRN",
+   "power": 16593215
+  },
+  {
+   "name": "철근쟁이",
+   "tag": "c86",
+   "power": 16527831
+  },
+  {
+   "name": "The ginormous w",
+   "tag": "86W",
+   "power": 16434819
+  },
+  {
+   "name": "TURAN",
+   "tag": "c86",
+   "power": 16398502
+  },
+  {
+   "name": "Aleks",
+   "tag": "BOB",
+   "power": 16351609
+  },
+  {
+   "name": "Velproato",
+   "tag": "T86",
+   "power": 16327007
+  },
+  {
+   "name": "AIY",
+   "tag": "86a",
+   "power": 16325740
+  },
+  {
+   "name": "Miryoum_01_",
+   "tag": "STC",
+   "power": 16240774
+  },
+  {
+   "name": "Gooooofys body",
+   "tag": "86a",
+   "power": 16150959
+  },
+  {
+   "name": "Dabigniki",
+   "tag": "86W",
+   "power": 15971542
+  },
+  {
+   "name": "xXxPaKoXxX",
+   "tag": "WHO",
+   "power": 15970182
+  },
+  {
+   "name": "MaOg",
+   "tag": "c86",
+   "power": 15945383
+  },
+  {
+   "name": "Meliodasz",
+   "tag": "FYk",
+   "power": 15767355
+  },
+  {
+   "name": "Ultra",
+   "tag": "cCc",
+   "power": 15734295
+  },
+  {
+   "name": "RTE",
+   "tag": "86D",
+   "power": 15728763
+  },
+  {
+   "name": "ThugFace Jr",
+   "tag": "D8F",
+   "power": 15693314
+  },
+  {
+   "name": "LordFran97",
+   "tag": "C86",
+   "power": 15618749
+  },
+  {
+   "name": "lord290247216",
+   "tag": "STC",
+   "power": 15605158
+  },
+  {
+   "name": "NYX~",
+   "tag": "TCO",
+   "power": 15399035
+  },
+  {
+   "name": "FioGNTZ",
+   "tag": "C86",
+   "power": 15297292
+  },
+  {
+   "name": "Jamaicano123",
+   "tag": "eBv",
+   "power": 15236638
+  },
+  {
+   "name": "jhyindol",
+   "tag": "saX",
+   "power": 15232429
+  },
+  {
+   "name": "밝힐수없음222",
+   "tag": "KTA",
+   "power": 15090179
+  },
+  {
+   "name": "cryzwar",
+   "tag": "WkZ",
+   "power": 15058741
+  },
+  {
+   "name": "lord291296116",
+   "tag": "TCO",
+   "power": 14915165
+  },
+  {
+   "name": "thy joky",
+   "tag": "86W",
+   "power": 14840950
+  },
+  {
+   "name": "Jnino10101010",
+   "tag": "BOB",
+   "power": 14753787
+  },
+  {
+   "name": "JDCubo",
+   "tag": "WkZ",
+   "power": 14665647
+  },
+  {
+   "name": "pops2",
+   "tag": "86W",
+   "power": 14647135
+  },
+  {
+   "name": "Dazai",
+   "tag": "C86",
+   "power": 14625118
+  },
+  {
+   "name": "kingJeff",
+   "tag": "FYk",
+   "power": 14460694
+  },
+  {
+   "name": "Lord Ybrahim",
+   "tag": "c86",
+   "power": 14380248
+  },
+  {
+   "name": "Osman Pamukoğlu",
+   "tag": "Ccc",
+   "power": 14347547
+  },
+  {
+   "name": "raul",
+   "tag": "Apx",
+   "power": 14049616
+  },
+  {
+   "name": "twink",
+   "tag": "86W",
+   "power": 14047145
+  },
+  {
+   "name": "Morey",
+   "tag": "c86",
+   "power": 13987223
+  },
+  {
+   "name": "Talha",
+   "tag": "WHO",
+   "power": 13982360
+  },
+  {
+   "name": "ULUTÜRK2",
+   "tag": "D8F",
+   "power": 13869956
+  },
+  {
+   "name": "Joan s",
+   "tag": "86W",
+   "power": 13853936
+  },
+  {
+   "name": "Nella",
+   "tag": "vwa",
+   "power": 13658849
+  },
+  {
+   "name": "Noob Noob",
+   "tag": "WHO",
+   "power": 13644974
+  },
+  {
+   "name": "HerrPlatinum",
+   "tag": "86a",
+   "power": 13608335
+  },
+  {
+   "name": "lord291885765",
+   "tag": "Drg",
+   "power": 13605220
+  },
+  {
+   "name": "Lil Turd",
+   "tag": "TCO",
+   "power": 13556082
+  },
+  {
+   "name": "Lord Wizer",
+   "tag": "86a",
+   "power": 13552025
+  },
+  {
+   "name": "Koby17",
+   "tag": "FYk",
+   "power": 13550288
+  },
+  {
+   "name": "SerCryptid",
+   "tag": "WHO",
+   "power": 13501099
+  },
+  {
+   "name": "Beekeeper",
+   "tag": "KTA",
+   "power": 13429367
+  },
+  {
+   "name": "Juryyff",
+   "tag": "C86",
+   "power": 13391785
+  },
+  {
+   "name": "Sword Of Thunder",
+   "tag": "TGD",
+   "power": 13362004
+  },
+  {
+   "name": "S A M A E L",
+   "tag": "FYk",
+   "power": 13349831
+  },
+  {
+   "name": "G H O S T",
+   "tag": "eBv",
+   "power": 13295908
+  },
+  {
+   "name": "DaKing",
+   "tag": "Ccc",
+   "power": 13218574
+  },
+  {
+   "name": "ChocoSoldier",
+   "tag": "C86",
+   "power": 13155042
+  },
+  {
+   "name": "loki420",
+   "tag": "KTa",
+   "power": 13093639
+  },
+  {
+   "name": "◇jewel◇",
+   "tag": "TCO",
+   "power": 13065113
+  },
+  {
+   "name": "Luis Miguel Agui",
+   "tag": "Ccc",
+   "power": 12927627
+  },
+  {
+   "name": "amd",
+   "tag": "C86",
+   "power": 12800957
+  },
+  {
+   "name": "Charlie",
+   "tag": "FYk",
+   "power": 12754422
+  },
+  {
+   "name": "Faidelnot",
+   "tag": "86a",
+   "power": 12668357
+  },
+  {
+   "name": "HoangKH98",
+   "tag": "c86",
+   "power": 12589033
+  },
+  {
+   "name": "Dhavid",
+   "tag": "WkZ",
+   "power": 12572459
+  },
+  {
+   "name": "lord289592429",
+   "tag": "TGD",
+   "power": 12492315
+  },
+  {
+   "name": "Witchyyyy",
+   "tag": "KTA",
+   "power": 12438442
+  },
+  {
+   "name": "AlienNT",
+   "tag": "c86",
+   "power": 12384094
+  },
+  {
+   "name": "Maxi5300",
+   "tag": "WkZ",
+   "power": 12358874
+  },
+  {
+   "name": "Demon",
+   "tag": "86D",
+   "power": 12337653
+  },
+  {
+   "name": "lord291935141",
+   "tag": "D8F",
+   "power": 12332699
+  },
+  {
+   "name": "Lishy",
+   "tag": "666",
+   "power": 12277010
+  },
+  {
+   "name": "mmfrasson",
+   "tag": "eBv",
+   "power": 12162005
+  },
+  {
+   "name": "iVIctor",
+   "tag": "uCA",
+   "power": 12139442
+  },
+  {
+   "name": "Loving Oû",
+   "tag": "WkZ",
+   "power": 12033042
+  },
+  {
+   "name": "Hefty Heffers",
+   "tag": "86W",
+   "power": 11959072
+  },
+  {
+   "name": "Lordautoritarion",
+   "tag": "C86",
+   "power": 11951698
+  },
+  {
+   "name": "Attarzozo",
+   "tag": "TCO",
+   "power": 11919118
+  },
+  {
+   "name": "CarlosTabalipa",
+   "tag": "WkZ",
+   "power": 11905857
+  },
+  {
+   "name": "JasonHoneyLand",
+   "tag": "WkZ",
+   "power": 11865336
+  },
+  {
+   "name": "Firedragon",
+   "tag": "TCO",
+   "power": 11852378
+  },
+  {
+   "name": "dunkan",
+   "tag": "X86",
+   "power": 11847981
+  },
+  {
+   "name": "Lele Dory",
+   "tag": "D8F",
+   "power": 11833653
+  },
+  {
+   "name": "ODISEO",
+   "tag": "WkZ",
+   "power": 11805911
+  },
+  {
+   "name": "Spokytejas",
+   "tag": "TGD",
+   "power": 11785857
+  },
+  {
+   "name": "Loumi",
+   "tag": "86W",
+   "power": 11766884
+  },
+  {
+   "name": "Pandora",
+   "tag": "KVK",
+   "power": 11666772
+  },
+  {
+   "name": "ESOBLACK",
+   "tag": "FYk",
+   "power": 11589345
+  },
+  {
+   "name": "Yuukine II",
+   "tag": "D8F",
+   "power": 11544133
+  },
+  {
+   "name": "Mendez_Mk",
+   "tag": "WkZ",
+   "power": 11515916
+  },
+  {
+   "name": "KatyFarm",
+   "tag": "86W",
+   "power": 11462678
+  },
+  {
+   "name": "P33dy504",
+   "tag": "BOB",
+   "power": 11385754
+  },
+  {
+   "name": "Pedroso claudine",
+   "tag": "LaN",
+   "power": 11362305
+  },
+  {
+   "name": "jh450",
+   "tag": "c86",
+   "power": 11343943
+  },
+  {
+   "name": "Cappypower",
+   "tag": "kZW",
+   "power": 11314239
+  },
+  {
+   "name": "Wandering King",
+   "tag": "VeA",
+   "power": 11261007
+  },
+  {
+   "name": "Kumquat",
+   "tag": "T86",
+   "power": 11240076
+  },
+  {
+   "name": "CaptOneKnight",
+   "tag": "666",
+   "power": 11208623
+  },
+  {
+   "name": "lil nanibee",
+   "tag": "KTa",
+   "power": 11202525
+  },
+  {
+   "name": "Darkness",
+   "tag": "WkZ",
+   "power": 11194673
+  },
+  {
+   "name": "small tree h",
+   "tag": "WHO",
+   "power": 11144825
+  },
+  {
+   "name": "lord293426401",
+   "tag": "qqj",
+   "power": 11099740
+  },
+  {
+   "name": "Lord Ragnar",
+   "tag": "WHO",
+   "power": 11091450
+  },
+  {
+   "name": "Hanzo Socrates",
+   "tag": "TGD",
+   "power": 11055242
+  },
+  {
+   "name": "lord289461141",
+   "tag": "TGD",
+   "power": 10964455
+  },
+  {
+   "name": "Monotops",
+   "tag": "D8F",
+   "power": 10941097
+  },
+  {
+   "name": "lord289445265",
+   "tag": "IRN",
+   "power": 10845136
+  },
+  {
+   "name": "amanj",
+   "tag": "VIP",
+   "power": 10833338
+  },
+  {
+   "name": "Ali Idrees",
+   "tag": "kin",
+   "power": 10766141
+  },
+  {
+   "name": "Sir Richard",
+   "tag": "BOB",
+   "power": 10702140
+  },
+  {
+   "name": "Luanna",
+   "tag": "86W",
+   "power": 10689903
+  },
+  {
+   "name": "TOURISTAS",
+   "tag": "FYk",
+   "power": 10675293
+  },
+  {
+   "name": "A1phA",
+   "tag": "TCO",
+   "power": 10636197
+  },
+  {
+   "name": "enilalino",
+   "tag": "W8F",
+   "power": 10560836
+  },
+  {
+   "name": "lord291640809",
+   "tag": "TCO",
+   "power": 10549089
+  },
+  {
+   "name": "lord290706376",
+   "tag": "TCO",
+   "power": 10286299
+  },
+  {
+   "name": "Edi",
+   "tag": "666",
+   "power": 10262479
+  },
+  {
+   "name": "2gzchen1997",
+   "tag": "BOB",
+   "power": 10166567
+  },
+  {
+   "name": "mahi123",
+   "tag": "bQH",
+   "power": 10048743
+  },
+  {
+   "name": "OJO",
+   "tag": "Drg",
+   "power": 10015282
+  }
+ ]
+}

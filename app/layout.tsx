@@ -21,6 +21,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     { href: "/schedule", label: "Timetable" },
     { href: "/points", label: "Point System" },
     { href: "/apply", label: "Apply" },
+    // Signed-in accounts only; anonymous player sessions do not count.
+    ...(user && !user.is_anonymous ? [{ href: "/power", label: "Kingdom Power" }] : []),
     ...(isManager ? [{ href: "/admin", label: "Command Center" }] : []),
   ];
 

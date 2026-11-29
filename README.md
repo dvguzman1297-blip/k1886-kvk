@@ -30,6 +30,7 @@ Next.js 16 (App Router) · TypeScript · Supabase · Tailwind CSS 4 with shadcn-
 | ----------- | -------------- | -------------------------------------------------------------- |
 | `/apply`    | anyone         | Player ID lookup, point calculator, slots, screenshot          |
 | `/`         | anyone         | 48-slot UTC timetable per day, refreshes every 30 s            |
+| `/power`    | signed in      | Top 1000 players by power, average and median                  |
 | `/admin`    | MOJ/King/Admin | Ranked applicants, assign / lock / override, Discord messages  |
 
 ## Rules
@@ -154,6 +155,20 @@ The logo is `public/logo.png`, with `app/icon.png` and `app/apple-icon.png` as b
 - Day 1 ranks construction and general speedups and Truegold. Day 2 ranks research and general speedups and Truegold Dust.
 - Day 4 ranks by training and general speedups multiplied by troop level (the level trained or promoted to).
   Mithril, Forgehammers and Charm materials are shown to staff only.
+
+## Kingdom Power
+
+`/power` (signed-in accounts only) shows the top 1000 players by personal power. Pick one or more alliances to get their
+average, median, top 100 average and total.
+MOJ, King and admins update it with **Refresh power rankings** (about 3 minutes and 80 MightPulse requests, once
+every 6 hours). It needs `MIGHTPULSE_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and the `power_snapshots` table (re-run
+`supabase/schema.sql`), and a host that allows 300 s functions. Until the first refresh the page shows
+`data/power-snapshot.json`, which `npm run power` rewrites.
+
+Every refresh is kept, with kills, Town Center level and a scrambled account id, for comparing activity later. The id
+is keyed with the service_role key: changing that key breaks matching with older refreshes.
+Anyone can create an account at `/login`, so treat the page as visible
+to anyone who does.
 
 ## Discord
 

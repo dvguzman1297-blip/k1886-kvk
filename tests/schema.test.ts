@@ -394,3 +394,15 @@ describe("manager scheduling", () => {
     expect((await submit(BOB, 4, "Chief Minister", ["02:00"], {})).rows[0].n).toBe(0);
   });
 });
+
+describe("power snapshots", () => {
+  it("are closed to browsers, staff included", async () => {
+    await expect(as(MOJ, `select * from "kvk-1886".power_snapshots`)).rejects.toThrow(/permission denied/);
+    await expect(as(null, `select * from "kvk-1886".power_snapshots`)).rejects.toThrow(/permission denied/);
+  });
+
+  it("allow only one running pull", async () => {
+    await db.query(`insert into "kvk-1886".power_snapshots default values`);
+    await expect(db.query(`insert into "kvk-1886".power_snapshots default values`)).rejects.toThrow(/duplicate key/);
+  });
+});
