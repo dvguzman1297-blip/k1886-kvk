@@ -108,6 +108,15 @@ describe("day forms and availability", () => {
     expect(generalShare(3, 3000, all)).toBe(0);
   });
 
+  it("puts all general speedups into training on Day 4, whatever was ticked", () => {
+    for (const uses of [undefined, [], ["research", "construction"]]) {
+      expect(countSpeedups(4, { own: { training: 100 }, generalMins: 3000, uses })).toMatchObject({
+        speedups_mins: 3100,
+        general_speedups_uses: ["training"],
+      });
+    }
+  });
+
   it("counts research speedups on Day 1 only when the player opts in", () => {
     const input = { own: { construction: 100, research: 500, training: 7 }, generalMins: 3000, uses: ["research"] };
     expect(countSpeedups(1, input)).toMatchObject({ speedups_mins: 100, day_speedups_mins: 100, research_speedups_mins: 0 });

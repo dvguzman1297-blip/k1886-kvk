@@ -1,6 +1,7 @@
 "use client";
 
-import { PREP_START, currentSlot, formatUtc } from "@/lib/event";
+import { currentSlot, formatUtc, prepDayStart } from "@/lib/event";
+import { OPEN_DAYS, isOpenDay } from "@/lib/focus";
 import { tagText } from "@/lib/player";
 import { titlesForDay } from "@/lib/titles";
 import type { ScheduleEntry } from "@/lib/types";
@@ -18,10 +19,12 @@ export function ActiveAppointment({ entries }: { entries: ScheduleEntry[] }) {
   if (!current) {
     content = (
       <p className="text-slate-400">
-        {now < PREP_START ? `No appointment is active yet. Day 1 starts ${formatUtc(PREP_START)}.` : "Preparation has finished."}
+        {now < prepDayStart(OPEN_DAYS[0]!)
+          ? `No appointment is active yet. Day ${OPEN_DAYS[0]} starts ${formatUtc(prepDayStart(OPEN_DAYS[0]!))}.`
+          : "Preparation has finished."}
       </p>
     );
-  } else if (titlesForDay(current.day).length === 0) {
+  } else if (!isOpenDay(current.day) || titlesForDay(current.day).length === 0) {
     content = <p className="text-slate-400">No castle appointments on Day {current.day}.</p>;
   } else {
     const today = entries.filter((e) => e.day_number === current.day);

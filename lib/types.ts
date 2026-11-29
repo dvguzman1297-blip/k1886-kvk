@@ -1,7 +1,7 @@
 import type { Resources } from "@/lib/calculator";
 import type { Title } from "@/lib/titles";
 
-export type Role = "player" | "moj" | "king" | "admin";
+export type Role = "player" | "staff" | "admin";
 export type ApplicationStatus = "pending" | "approved" | "rejected";
 
 export interface Profile {

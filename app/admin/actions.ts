@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { announcingChanges } from "@/lib/announce";
+import { logAction } from "@/lib/audit";
 import { getViewer } from "@/lib/auth";
 import { discordMessages } from "@/lib/discord";
 import { postToDiscord } from "@/lib/discordWebhook";
@@ -20,7 +21,7 @@ async function managerClient() {
   return isManager ? createClient() : null;
 }
 
-const DENIED: ActionResult = { ok: false, error: "Only MOJ, King or Admin can do that." };
+const DENIED: ActionResult = { ok: false, error: "Only staff can do that." };
 
 function finish(error: { message: string; code?: string } | null, changed = 1): ActionResult {
   revalidatePath("/admin");
@@ -97,10 +98,23 @@ export async function setApplicationStatus(
   });
 }
 
+/** Deletes a player's whole application for the day, including any appointment. Cannot be undone. */
+export async function deleteApplication(userId: string, day: number): Promise<ActionResult> {
+  const supabase = await managerClient();
+  if (!supabase) return DENIED;
+  return announcingChanges(day, async () => {
+    const { data, error } = await supabase.rpc("delete_application", { p_user: userId, p_day: day });
+    // Seats whoever was waiting for the freed window.
+    if (!error) await runAutoAssign(day);
+    return finish(error, Number(data));
+  });
+}
+
 export async function runAutoAssignNow(day: number): Promise<ActionResult> {
   if (!(await managerClient())) return DENIED;
   return announcingChanges(day, async () => {
     const message = await runAutoAssign(day);
+    if (!message) await logAction("Ran automatic assignment", `Day ${day}`);
     return finish(message ? { message } : null);
   });
 }
@@ -142,6 +156,7 @@ export async function postScheduleToDiscord(day: number): Promise<ActionResult> 
   if (lines.length !== appointments.data.length) return { ok: false, error: "Could not read every assigned player. Refresh and try again." };
 
   const failure = await postToDiscord(discordMessages(day, lines));
+  if (!failure) await logAction("Posted schedule to Discord", `Day ${day}`);
   return failure ? { ok: false, error: failure } : { ok: true };
 }
 

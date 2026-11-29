@@ -5,10 +5,10 @@ import { DayTabs } from "@/components/day-tabs";
 import { SetupNotice } from "@/components/setup-notice";
 import { Card } from "@/components/ui/card";
 import { getViewer } from "@/lib/auth";
+import { parseOpenDay } from "@/lib/focus";
 import { discordMessages, type PingLine } from "@/lib/discord";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { parseDay } from "@/lib/titles";
 import type { ApplicationWithProfile, Appointment } from "@/lib/types";
 
 const PAGE_SIZE = 1000; // PostgREST's default row cap.
@@ -16,11 +16,11 @@ const PAGE_SIZE = 1000; // PostgREST's default row cap.
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
   if (!isSupabaseConfigured) return <SetupNotice />;
 
-  const day = parseDay((await searchParams).day);
+  const day = parseOpenDay((await searchParams).day);
   const { user, isManager } = await getViewer();
   if (!user || user.is_anonymous) redirect("/login?next=/admin");
   if (!isManager) {
-    return <Card>The Command Center is limited to the Minister of Justice, the King and admins.</Card>;
+    return <Card>The Command Center is limited to staff and admins.</Card>;
   }
 
   const supabase = await createClient();

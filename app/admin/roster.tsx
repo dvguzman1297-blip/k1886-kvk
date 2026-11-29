@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { deleteApplication } from "./actions";
 import { PlayerPane } from "./player-pane";
 import { SHORT, playerFlags, useStaffActions } from "./shared";
 import { CopyButton } from "@/components/copy-button";
@@ -34,7 +35,7 @@ export function Roster({
   const [filter, setFilter] = useState<Filter>("All");
   const [query, setQuery] = useState("");
   const [detail, setDetail] = useState<string | null>(null);
-  const { error, openScreenshot } = useStaffActions();
+  const { error, pending, run, openScreenshot } = useStaffActions();
 
   const seen = new Set<string>();
   const players = rankApplicants(applications)
@@ -112,7 +113,7 @@ export function Roster({
               ))}
             </span>
             <span className="w-28 text-right font-semibold text-emerald-300 tabular-nums">{formatPoints(rankScore(app))}</span>
-            <span className="flex w-64 flex-wrap justify-end gap-2">
+            <span className="flex w-full flex-wrap justify-end gap-2 sm:w-80">
               {screenshot && (
                 <Button size="sm" variant="ghost" onClick={() => openScreenshot(screenshot)}>
                   Screenshot
@@ -121,6 +122,19 @@ export function Roster({
               {app.profiles.player_id && <CopyButton label="Copy ID" text={app.profiles.player_id} />}
               <Button size="sm" variant="outline" onClick={() => onShowSlot(placed[0]?.time_slot ?? firstTime)}>
                 Go to time
+              </Button>
+              <Button
+                size="sm"
+                variant="destructive"
+                disabled={pending}
+                onClick={() => {
+                  const held = placed.length ? " Their appointment is removed too." : "";
+                  if (window.confirm(`Delete ${app.profiles.in_game_name}'s Day ${day} application?${held} This cannot be undone.`)) {
+                    run(() => deleteApplication(app.user_id, day));
+                  }
+                }}
+              >
+                Delete application
               </Button>
             </span>
           </li>

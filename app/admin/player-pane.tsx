@@ -4,6 +4,7 @@ import { PlayerBreakdown } from "@/components/player-breakdown";
 import { PlayerId } from "@/components/player-id";
 import { RESOURCE_LABELS, formatPoints, pointBreakdown, speedupSummary } from "@/lib/calculator";
 import { DAY_RESOURCES, dayTypes } from "@/lib/dayResources";
+import { isShownItem } from "@/lib/focus";
 import { rankApplicants } from "@/lib/matching";
 import { tagText, tcText } from "@/lib/player";
 import { slotRanges } from "@/lib/timeRange";
@@ -24,7 +25,7 @@ export function PlayerPane({ day, applications, appointments, onClose }: Props) 
   const best = rankApplicants(applications)[0];
   const player = best.profiles;
   const requested = slotRanges(applications.filter((a) => a.status !== "rejected").map((a) => a.time_slot));
-  const items = pointBreakdown(best).filter((r) => r.key !== "speedups_mins");
+  const items = pointBreakdown(best).filter((r) => r.key !== "speedups_mins" && isShownItem(r.key));
   const speedupTypes = DAY_RESOURCES[day].speedups;
 
   return (

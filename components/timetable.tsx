@@ -15,12 +15,13 @@ import {
   summarizeItems,
 } from "@/lib/calculator";
 import { DAY_RESOURCES, troopLabel } from "@/lib/dayResources";
+import { OPEN_DAYS, isShownItem, parseOpenDay } from "@/lib/focus";
 import { currentSlot } from "@/lib/event";
 import { rankScore, scheduleMetrics } from "@/lib/matching";
 import { tagText, tcText } from "@/lib/player";
 import { TIME_SLOTS } from "@/lib/slots";
 import { toLocalTime, zoneName } from "@/lib/timeRange";
-import { DAYS, DAY_CONFIG, type Day, type Title } from "@/lib/titles";
+import { DAY_CONFIG, type Day, type Title } from "@/lib/titles";
 import type { ScheduleEntry } from "@/lib/types";
 import { useNow } from "@/lib/useNow";
 import { cn } from "@/lib/utils";
@@ -44,7 +45,7 @@ const useUtcOffset = () =>
   );
 
 export function Timetable({ entries, waiting, initialDay, applicant, frozenDays }: Props) {
-  const [day, setDay] = useState<Day>(initialDay);
+  const [day, setDay] = useState<Day>(() => parseOpenDay(initialDay));
   const [chosenTitle, setTitle] = useState<Title>("Chief Minister");
   const [query, setQuery] = useState("");
   const [assignedOnly, setAssignedOnly] = useState(false);
@@ -57,8 +58,9 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
   const { titles, focus } = DAY_CONFIG[day];
   const title = titles.includes(chosenTitle) ? chosenTitle : titles[0];
   // Too many items to fit as columns: they are listed under the player's name instead.
-  const items = DAY_RESOURCES[day].items.length > 3 ? [] : DAY_RESOURCES[day].items;
-  const listed = items.length === 0 && DAY_RESOURCES[day].items.length > 0;
+  const asked = DAY_RESOURCES[day].items.filter(isShownItem);
+  const items = asked.length > 3 ? [] : asked;
+  const listed = items.length === 0 && asked.length > 0;
   const hasSpeedups = DAY_RESOURCES[day].speedups.length > 0;
   const metrics = scheduleMetrics(day, entries);
   const today = entries.filter((e) => e.day_number === day);
@@ -80,8 +82,8 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
 
   return (
     <div className="space-y-4">
-      <nav aria-label="Prep day" className="grid grid-cols-5 gap-1.5 sm:gap-2">
-        {DAYS.map((d) => {
+      <nav aria-label="Prep day" className="grid grid-flow-col auto-cols-fr gap-1.5 sm:gap-2">
+        {OPEN_DAYS.map((d) => {
           const config = DAY_CONFIG[d];
           return (
             <button
@@ -226,7 +228,7 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
                             {entry.is_locked && <span title="Locked"> 🔒</span>}
                           </button>
                           <p className={cn("text-xs text-slate-500", !listed && "md:hidden")}>
-                            {tcText(entry)} · {summarizeItems(entry, 3)}
+                            {[tcText(entry), summarizeItems(entry, 3)].filter(Boolean).join(" · ")}
                           </p>
                           {entry.troop_level ? <p className="text-xs text-slate-400">{troopLabel(entry)}</p> : null}
                         </td>

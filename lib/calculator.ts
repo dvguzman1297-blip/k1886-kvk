@@ -3,6 +3,7 @@
  * Keys match the columns of "kvk-1886".prep_applications; multipliers mirror the
  * generated column in supabase/schema.sql (the database value is authoritative).
  */
+import { isShownItem } from "@/lib/focus";
 
 export const POINT_VALUES = {
   speedups_mins: 30,
@@ -118,7 +119,7 @@ export function pointBreakdown(input: Partial<Record<ResourceKey, unknown>>) {
 
 /** "Speedups 12d 4h · Mithril 20 · TG 500 · +2 more" */
 export function summarizeItems(input: Partial<Record<ResourceKey, unknown>>, limit = 4): string {
-  const items = pointBreakdown(input);
+  const items = pointBreakdown(input).filter(({ key }) => isShownItem(key));
   if (items.length === 0) return "No items declared";
   const shown = items.slice(0, limit).map(({ key, quantity }) => {
     const value = key === "speedups_mins" ? formatDuration(quantity) : quantity.toLocaleString("en-US");
@@ -141,7 +142,8 @@ export function speedupSummary(
 ): string {
   const declared = app.general_speedups_mins ?? 0;
   const uses = app.general_speedups_uses ?? [];
-  const split = declared > 0 ? ` (of ${formatDuration(declared)} split across ${uses.join(", ")})` : "";
+  // Nothing to explain when it all went to one use.
+  const split = declared > 0 && uses.length > 1 ? ` (of ${formatDuration(declared)} split across ${uses.join(", ")})` : "";
   // Set only on Day 1 applications that include research: all minutes going to research.
   const research = app.research_speedups_mins ?? 0;
   const note = research > 0 ? ` · of the total, ${formatDuration(research)} is research` : "";

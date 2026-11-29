@@ -3,13 +3,13 @@ import { AutoRefresh } from "@/components/auto-refresh";
 import { SetupNotice } from "@/components/setup-notice";
 import { Timetable } from "@/components/timetable";
 import { getViewer } from "@/lib/auth";
+import { parseOpenDay } from "@/lib/focus";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { parseDay } from "@/lib/titles";
 import type { ScheduleEntry } from "@/lib/types";
 
 export default async function SchedulePage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
-  const day = parseDay((await searchParams).day);
+  const day = parseOpenDay((await searchParams).day);
   const { user, profile, isManager } = await getViewer();
 
   let entries: ScheduleEntry[] = [];

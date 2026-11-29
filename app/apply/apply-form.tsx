@@ -19,6 +19,7 @@ import {
   dayPoints,
   dayTypes,
   daysToMinutes,
+  fixedUse,
   isRanked,
   resourcesForDay,
   type SpeedupUse,
@@ -26,9 +27,10 @@ import {
 } from "@/lib/dayResources";
 import { rankScore } from "@/lib/matching";
 import { createClient } from "@/lib/supabase/client";
+import { OPEN_DAYS, isShownItem, parseOpenDay } from "@/lib/focus";
 import { VERIFICATION_BUCKET } from "@/lib/supabase/config";
 import { slotRanges } from "@/lib/timeRange";
-import { DAYS, DAY_CONFIG, titlesForDay, type Day, type Title } from "@/lib/titles";
+import { DAY_CONFIG, titlesForDay, type Day, type Title } from "@/lib/titles";
 import type { Profile } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -77,7 +79,7 @@ export function ApplyForm({
       : null,
     manual: null,
   }));
-  const [day, setDay] = useState<Day>(initialDay);
+  const [day, setDay] = useState<Day>(() => parseOpenDay(initialDay));
   const [chosenTitle, setTitle] = useState<Title>("Chief Minister");
   const [slots, setSlots] = useState<Set<string>>(new Set());
   const [step, setStep] = useState<1 | 2>(1);
@@ -117,7 +119,7 @@ export function ApplyForm({
       return "Enter your Player ID and wait for your name to appear.";
     }
     if (day === 4 && (!troopLevel || !troopMode)) return "Choose your troop level and whether you train, promote or both.";
-    if (generalMins > 0 && uses.length === 0) return "Tick what you will use your general speedups for.";
+    if (generalMins > 0 && speedups.general_speedups_uses.length === 0) return "Tick what you will use your general speedups for.";
     if (file && (!IMAGE_TYPES[file.type] || file.size > MAX_IMAGE_BYTES)) {
       return "Screenshot must be a PNG, JPEG or WebP up to 5 MB.";
     }
@@ -288,8 +290,11 @@ export function ApplyForm({
             <p role="status" className="text-base font-semibold text-slate-100">
               {success}
             </p>
+            <p className="max-w-xs text-sm font-medium text-emerald-300">
+              If you qualify for an appointment, you&apos;ll be notified in game.
+            </p>
             <p className="max-w-xs text-sm text-slate-400">
-              The MOJ will assign slots. Your time appears on the timetable once it is confirmed. To change it, apply
+              The timetable shows assigned times, which can change until finalised. To change your application, apply
               again from this browser.
             </p>
             <div className="mt-2 flex flex-wrap justify-center gap-2">
@@ -328,7 +333,7 @@ export function ApplyForm({
                   legend="Prep day"
                   name="day"
                   value={String(day)}
-                  options={DAYS.map((d) => ({ value: String(d), label: `Day ${d}`, hint: DAY_CONFIG[d].focus }))}
+                  options={OPEN_DAYS.map((d) => ({ value: String(d), label: `Day ${d}`, hint: DAY_CONFIG[d].focus }))}
                   onChange={(v) => pickDay(Number(v) as Day)}
                 />
                 {titles.length > 1 && (
@@ -379,11 +384,12 @@ export function ApplyForm({
                 </Section>
               )}
 
-              <Section title="Resources to spend" hint={`Only what scores on Day ${day}.${types.length ? " Decimals are fine for days." : ""}`}>
+              <Section title="Resources to spend" hint={`${day === 4 ? "Training and general speedups only." : `Only what scores on Day ${day}.`}${types.length ? " Decimals are fine for days." : ""}`}>
                 <div className="divide-y divide-slate-800 rounded-xl border border-slate-800">
                   {types.length > 0 && (
                   <div>
                     {resourceRow("speedups_mins", "General speedups", speedupHint, "days", general, setGeneral, true)}
+                    {!fixedUse(day) && (
                     <fieldset className="px-3 pb-3">
                       <legend className="mb-1.5 text-xs text-slate-400">What will you use general speedups for? Tick all that apply.</legend>
                       <div className="grid grid-cols-3 gap-2">
@@ -413,6 +419,7 @@ export function ApplyForm({
                         </p>
                       )}
                     </fieldset>
+                    )}
                   </div>
                   )}
                   {day === 1 && (
@@ -434,7 +441,7 @@ export function ApplyForm({
                       setOwnSpeed((s) => ({ ...s, [use]: v })), true,
                     ),
                   )}
-                  {config.items.map((key) => {
+                  {config.items.filter(isShownItem).map((key) => {
                     const group = RESOURCE_GROUPS.find((g) => g.title.startsWith("Governor") && g.keys[0] === key);
                     return (
                       <Fragment key={key}>

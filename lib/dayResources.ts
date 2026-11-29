@@ -132,6 +132,9 @@ export function generalShare(day: number, generalMins: unknown, uses: unknown, r
   return counted ? Math.floor((sanitizeCount(generalMins) * counted) / picked.length) : 0;
 }
 
+/** Day 4 does not ask: all general speedups go to troop training. Otherwise the player's ticks. */
+export const fixedUse = (day: number): SpeedupUse | null => (day === 4 ? "training" : null);
+
 /** Everything stored about speedups for one application. */
 export function countSpeedups(
   day: number,
@@ -140,7 +143,8 @@ export function countSpeedups(
   const optIn = input.researchOnDayOne === true;
   const types = dayTypes(day, optIn);
   const general = types.length ? sanitizeCount(input.generalMins) : 0;
-  const uses = general ? speedupUses(input.uses) : [];
+  const fixed = fixedUse(day);
+  const uses = general ? speedupUses(fixed ? [fixed] : input.uses) : [];
   const own = sanitizeCount(types.reduce((sum, use) => sum + sanitizeCount(input.own?.[use]), 0));
   const total = sanitizeCount(own + generalShare(day, general, uses, optIn));
   // Kept apart on Day 1, so the building plan does not spend research speedups.

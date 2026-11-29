@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PowerDashboard } from "./power-dashboard";
 import { RefreshButton } from "./refresh-button";
+import { Card } from "@/components/ui/card";
 import fileSnapshot from "@/data/power-snapshot.json";
 import { getViewer } from "@/lib/auth";
 import { KINGDOM } from "@/lib/player";
@@ -38,8 +39,9 @@ async function loadPulls() {
 }
 
 export default async function PowerPage() {
-  const { user, isManager } = await getViewer();
+  const { user, isAdmin } = await getViewer();
   if (!user || user.is_anonymous) redirect("/login?next=/power");
+  if (!isAdmin) return <Card>Kingdom Power is limited to admins.</Card>;
 
   const { ready, saved, latest } = await loadPulls();
   const { takenAt, skipped, players: all }: Snapshot = saved ?? fileSnapshot;
@@ -64,7 +66,7 @@ export default async function PowerPage() {
             Top {players.length} players of Kingdom {KINGDOM} by personal power · as of {utc(takenAt)}
           </p>
         </div>
-        {isManager && <RefreshButton running={state.running} disabled={!ready || state.nextAt !== null} note={note} />}
+        <RefreshButton running={state.running} disabled={!ready || state.nextAt !== null} note={note} />
       </header>
       <PowerDashboard players={players} />
       <p className="text-sm text-slate-500">

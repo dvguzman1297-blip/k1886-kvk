@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { formatPoints } from "@/lib/calculator";
 import { BATTLE_START, PREP_START, countdownParts, formatUtc, prepDayStart, statusAt } from "@/lib/event";
 import { DAILY_REWARDS, DAY_SUMMARY, EVENT_DAYS, tasksForDay } from "@/lib/scoring";
+import { isOpenDay } from "@/lib/focus";
 import { DAYS, DAY_CONFIG, type Day } from "@/lib/titles";
 import { useNow } from "@/lib/useNow";
 import { cn } from "@/lib/utils";
@@ -131,7 +132,7 @@ export function DailyGuide() {
             <div>
               <Block label="Minister appointments">
                 {summary.ministers.length ? summary.ministers.map((m) => <p key={m}>{m}</p>) : <p>None</p>}
-                {DAY_CONFIG[day].titles.length > 0 && (
+                {isOpenDay(day) && (
                   <Link href={`/schedule?day=${day}`} className="mt-1 inline-block text-emerald-300 underline">
                     Day {day} timetable
                   </Link>

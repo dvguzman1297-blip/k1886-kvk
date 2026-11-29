@@ -5,16 +5,16 @@ import { SetupNotice } from "@/components/setup-notice";
 import { formatPoints } from "@/lib/calculator";
 import { getViewer } from "@/lib/auth";
 import { troopLabel } from "@/lib/dayResources";
+import { isOpenDay, parseOpenDay } from "@/lib/focus";
 import { rankScore } from "@/lib/matching";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { parseDay } from "@/lib/titles";
 import type { PrepApplication } from "@/lib/types";
 
 const TONE = { pending: "amber", approved: "green", rejected: "red" } as const;
 
 export default async function ApplyPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
-  const day = parseDay((await searchParams).day);
+  const day = parseOpenDay((await searchParams).day);
   const { user, profile } = await getViewer();
 
   let mine: PrepApplication[] = [];
@@ -29,7 +29,7 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
       .order("day_number")
       .order("time_slot");
     if (error) throw new Error(error.message);
-    mine = data as PrepApplication[];
+    mine = (data as PrepApplication[]).filter((a) => isOpenDay(a.day_number));
     const held = await supabase
       .from("appointments_schedule")
       .select("day_number, time_slot, assigned_title")
@@ -37,7 +37,7 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
       .order("day_number")
       .order("time_slot");
     if (held.error) throw new Error(held.error.message);
-    appointments = held.data;
+    appointments = held.data.filter((a) => isOpenDay(a.day_number));
   }
 
   return (

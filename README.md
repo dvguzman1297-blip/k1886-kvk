@@ -14,15 +14,21 @@ Next.js 16 (App Router) · TypeScript · Supabase · Tailwind CSS 4 with shadcn-
 4. **Environment:** copy `.env.example` to `.env.local` and fill in the project URL, anon key and
    service_role key. The service_role key bypasses all security: keep it server-side and out of Git.
 5. **Run:** `npm install`, then `npm run dev`.
-6. **First admin:** create an account at `/login`, submit one application while signed in (this creates your
-   profile), then in the SQL Editor:
+6. **Accounts:** register at `/login`, then in the SQL Editor make the account an admin or staff:
 
    ```sql
-   update "kvk-1886".profiles set role = 'admin'
-    where id = (select id from auth.users where email = 'you@example.com');
+   insert into "kvk-1886".profiles (id, in_game_name, alliance_tag, tc_level, role)
+   select id, 'Admin', '', 0, 'admin' from auth.users where email = 'you@example.com'
+   on conflict (id) do update set role = excluded.role;
    ```
 
-   Give your MOJ and King the roles `moj` and `king` the same way.
+   **admin** can do everything. **staff** can use the Command Center, including deleting applications, but not
+   Kingdom Power or the Audit Log. Any other account has no staff access.
+
+## Temporary focus: Day 4 only
+
+Only Day 4 can be applied for, scheduled or managed, and Gear and Charm materials are hidden. To reopen
+everything, edit `lib/focus.ts`.
 
 ## Pages
 
@@ -30,8 +36,9 @@ Next.js 16 (App Router) · TypeScript · Supabase · Tailwind CSS 4 with shadcn-
 | ----------- | -------------- | -------------------------------------------------------------- |
 | `/apply`    | anyone         | Player ID lookup, point calculator, slots, screenshot          |
 | `/`         | anyone         | 48-slot UTC timetable per day, refreshes every 30 s            |
-| `/power`    | signed in      | Top 1000 players by power, average and median                  |
-| `/admin`    | MOJ/King/Admin | Ranked applicants, assign / lock / override, Discord messages  |
+| `/power`    | admin          | Top 1000 players by power, average and median                  |
+| `/audit`    | admin          | What staff and admins did                                      |
+| `/admin`    | staff, admin   | Ranked applicants, assign / lock / override, Discord messages  |
 
 ## Rules
 
@@ -62,7 +69,7 @@ Runs after every application (and after staff assign, reject, restore or unlock)
 
 The game has no connection for outside tools: the King still makes each appointment in game.
 
-## Staff (MOJ, King, Admin)
+## Staff and admins
 
 In the Command Center they see every applicant ranked per window, open a player's details and screenshot,
 assign, replace, move, lock, unlock, remove, reject and restore, freeze or re-run automatic assignment,
@@ -78,7 +85,7 @@ and copy Discord messages. Roles are granted in the SQL Editor; there is no scre
 | 4   | General + Training | Troop level and train/promote; Mithril, Forgehammers and Charm materials (not ranked) |
 | 5   | General + Construction, Research, Training | Truegold, Truegold Dust, Mithril, Forgehammers, Gear materials, Taming Marks |
 
-Players tick what their general speedups are for (construction, research, training). The amount is split evenly
+On Day 4 all general speedups count as training. On other days players tick what their general speedups are for (construction, research, training). The amount is split evenly
 between the ticked uses, and a day counts the shares of the types it takes.
 
 Governor Charm materials (Charm Guide, Charm Design) and Gear materials (Satin, Gilded Threads, Artisan's Vision)
@@ -158,17 +165,16 @@ The logo is `public/logo.png`, with `app/icon.png` and `app/apple-icon.png` as b
 
 ## Kingdom Power
 
-`/power` (signed-in accounts only) shows the top 1000 players by personal power. Pick one or more alliances to get their
+`/power` (admins only) shows the top 1000 players by personal power. Pick one or more alliances to get their
 average, median, top 100 average and total.
-MOJ, King and admins update it with **Refresh power rankings** (about 3 minutes and 80 MightPulse requests, once
+Admins update it with **Refresh power rankings** (about 3 minutes and 80 MightPulse requests, once
 every 6 hours). It needs `MIGHTPULSE_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and the `power_snapshots` table (re-run
 `supabase/schema.sql`), and a host that allows 300 s functions. Until the first refresh the page shows
 `data/power-snapshot.json`, which `npm run power` rewrites.
 
 Every refresh is kept, with kills, Town Center level and a scrambled account id, for comparing activity later. The id
 is keyed with the service_role key: changing that key breaks matching with older refreshes.
-Anyone can create an account at `/login`, so treat the page as visible
-to anyone who does.
+
 
 ## Discord
 

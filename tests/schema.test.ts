@@ -83,7 +83,7 @@ beforeAll(async () => {
     );
     await db.exec("reset role");
   }
-  await db.query(`update "kvk-1886".profiles set role = 'moj' where id = $1`, [MOJ]);
+  await db.query(`update "kvk-1886".profiles set role = 'staff' where id = $1`, [MOJ]);
   await submit(ALICE, 4, "Chief Minister", ["02:00", "02:30"], { speedups_mins: 20000, day_speedups_mins: 5000 });
   await submit(BOB, 4, "Chief Minister", ["02:00"], { speedups_mins: 100 });
   await submit(BOB, 4, "Noble Advisor", ["02:00"], { speedups_mins: 100 });
@@ -199,7 +199,7 @@ describe("player permissions", () => {
 
   it("cannot assign, and anonymous visitors cannot read applications", async () => {
     const id = await appId(ALICE, 4, "02:00");
-    await expect(assign(ALICE, id, "02:00")).rejects.toThrow(/Only MOJ/);
+    await expect(assign(ALICE, id, "02:00")).rejects.toThrow(/Only staff/);
     await expect(
       as(ALICE, `insert into "kvk-1886".appointments_schedule (application_id, user_id, day_number, time_slot, assigned_title)
                  values ($1, $2, 4, '02:00', 'Chief Minister')`, [id, ALICE]),
@@ -404,5 +404,40 @@ describe("power snapshots", () => {
   it("allow only one running pull", async () => {
     await db.query(`insert into "kvk-1886".power_snapshots default values`);
     await expect(db.query(`insert into "kvk-1886".power_snapshots default values`)).rejects.toThrow(/duplicate key/);
+  });
+});
+
+describe("staff, admins and the audit log", () => {
+  const remove = (uid: string, user: string) =>
+    as<{ n: number }>(uid, `select "kvk-1886".delete_application($1, 2) as n`, [user]);
+  const rows = async (user: string) =>
+    (await db.query(`select 1 from "kvk-1886".prep_applications where user_id = $1 and day_number = 2`, [user])).rows.length;
+  const logged = (uid: string) => as<{ action: string; actor_role: string }>(uid, `select * from "kvk-1886".audit_log order by id`);
+
+  it("lets only staff delete an application, unless it is locked", async () => {
+    await submit(ALICE, 2, "Chief Minister", ["05:00", "05:30"], {});
+    await expect(remove(BOB, ALICE)).rejects.toThrow(/Only staff/);
+    const id = await appId(ALICE, 2, "05:00");
+    await assign(MOJ, id, "05:00");
+    const lock = (value: boolean) =>
+      as(MOJ, `update "kvk-1886".appointments_schedule set is_locked = $1 where application_id = $2`, [value, id]);
+    await lock(true);
+    await expect(remove(MOJ, ALICE)).rejects.toThrow(/locked/);
+    expect(await rows(ALICE)).toBe(2);
+    await lock(false);
+    expect((await remove(MOJ, ALICE)).rows[0].n).toBe(2);
+    expect(await rows(ALICE)).toBe(0);
+  });
+
+  it("shows the log to admins only, and nobody can change it", async () => {
+    expect((await logged(MOJ)).rows).toHaveLength(0);
+    expect((await logged(ALICE)).rows).toHaveLength(0);
+    await db.query(`update "kvk-1886".profiles set role = 'admin' where id = $1`, [BOB]);
+    const seen = (await logged(BOB)).rows;
+    expect(seen.map((r) => r.action)).toEqual(expect.arrayContaining(["Assigned", "Locked", "Unlocked", "Deleted application"]));
+    expect(seen.at(-1)).toMatchObject({ action: "Deleted application", actor_role: "staff" });
+    await expect(as(BOB, `delete from "kvk-1886".audit_log`)).rejects.toThrow(/permission denied/);
+    await expect(as(MOJ, `select "kvk-1886".write_audit('x', 'y')`)).rejects.toThrow(/permission denied/);
+    await db.query(`update "kvk-1886".profiles set role = 'player' where id = $1`, [BOB]);
   });
 });

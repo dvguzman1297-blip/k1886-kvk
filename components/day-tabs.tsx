@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { DAYS, DAY_CONFIG, type Day } from "@/lib/titles";
+import { OPEN_DAYS } from "@/lib/focus";
+import { DAY_CONFIG, type Day } from "@/lib/titles";
 import { cn } from "@/lib/utils";
 
 export function DayTabs({ basePath, active }: { basePath: string; active: Day }) {
   return (
-    <nav aria-label="Prep day" className="grid grid-cols-5 gap-1.5 sm:flex sm:gap-2">
-      {DAYS.map((day) => (
+    <nav aria-label="Prep day" className="grid grid-flow-col auto-cols-fr gap-1.5 sm:flex sm:gap-2">
+      {OPEN_DAYS.map((day) => (
         <Link
           key={day}
           href={`${basePath}?day=${day}`}

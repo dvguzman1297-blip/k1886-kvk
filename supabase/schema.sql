@@ -37,9 +37,15 @@ create table if not exists "kvk-1886".profiles (
   in_game_name  text not null check (char_length(btrim(in_game_name)) between 1 and 40),
   alliance_tag  text not null default '',
   tc_level      integer not null,
-  role          text not null default 'player' check (role in ('player', 'moj', 'king', 'admin')),
+  role          text not null default 'player' check (role in ('player', 'staff', 'admin')),
   created_at    timestamptz not null default now()
 );
+
+-- Two account types: staff and admin ('player' has no staff access). Upgrades the old moj and king roles.
+alter table "kvk-1886".profiles drop constraint if exists profiles_role_check;
+update "kvk-1886".profiles set role = 'staff' where role in ('moj', 'king');
+alter table "kvk-1886".profiles
+  add constraint profiles_role_check check (role in ('player', 'staff', 'admin'));
 
 -- Player details come from the Player ID lookup. Written this way so re-running upgrades older installs.
 alter table "kvk-1886".profiles
@@ -239,6 +245,17 @@ create table if not exists "kvk-1886".power_snapshots (
 create unique index if not exists power_snapshots_one_running
   on "kvk-1886".power_snapshots (status) where status = 'running';
 
+-- What staff and admins did, written by triggers and the server. Only admins can read it; nobody can edit it.
+create table if not exists "kvk-1886".audit_log (
+  id         bigint generated always as identity primary key,
+  at         timestamptz not null default now(),
+  actor_id   uuid,
+  actor      text not null,
+  actor_role text not null,
+  action     text not null,
+  details    text not null default ''
+);
+
 ---------------------------------------------------------------------------
 -- Role helpers (security definer avoids recursive RLS on profiles)
 ---------------------------------------------------------------------------
@@ -259,14 +276,24 @@ stable
 security definer
 set search_path = ''
 as $$
-  select coalesce("kvk-1886".current_role_name() in ('moj', 'king', 'admin'), false)
+  select coalesce("kvk-1886".current_role_name() in ('staff', 'admin'), false)
+$$;
+
+create or replace function "kvk-1886".is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce("kvk-1886".current_role_name() = 'admin', false)
 $$;
 
 ---------------------------------------------------------------------------
 -- Triggers
 ---------------------------------------------------------------------------
 
--- Only King/Admin may grant roles. SQL Editor and service_role are unrestricted.
+-- Only an admin may grant roles. SQL Editor and service_role are unrestricted.
 create or replace function "kvk-1886".guard_profile_role()
 returns trigger
 language plpgsql
@@ -274,11 +301,11 @@ set search_path = ''
 as $$
 begin
   if current_user in ('anon', 'authenticated')
-     and coalesce("kvk-1886".current_role_name(), 'player') not in ('king', 'admin') then
+     and coalesce("kvk-1886".current_role_name(), 'player') <> 'admin' then
     if tg_op = 'INSERT' and new.role <> 'player' then
       raise exception 'You cannot assign yourself a role';
     elsif tg_op = 'UPDATE' and new.role is distinct from old.role then
-      raise exception 'Only the King or an admin can change roles';
+      raise exception 'Only an admin can change roles';
     end if;
   end if;
   return new;
@@ -581,7 +608,7 @@ declare
   v_id  uuid;
 begin
   if not "kvk-1886".is_manager() then
-    raise exception 'Only MOJ, King or Admin can assign appointments';
+    raise exception 'Only staff can assign appointments';
   end if;
 
   select a.day_number into v_day
@@ -765,6 +792,125 @@ end
 $$;
 
 ---------------------------------------------------------------------------
+-- Audit log and deleting applications
+---------------------------------------------------------------------------
+
+-- Records an action by the signed-in staff member. Does nothing for players, the server or the SQL Editor.
+create or replace function "kvk-1886".write_audit(p_action text, p_details text)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into "kvk-1886".audit_log (actor_id, actor, actor_role, action, details)
+  select p.id, coalesce(u.email, p.in_game_name), p.role, p_action, coalesce(p_details, '')
+    from "kvk-1886".profiles p
+    join auth.users u on u.id = p.id
+   where p.id = auth.uid() and p.role in ('staff', 'admin')
+$$;
+
+create or replace function "kvk-1886".player_name(p_user uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((select p.in_game_name from "kvk-1886".profiles p where p.id = p_user), 'Unknown player')
+$$;
+
+create or replace function "kvk-1886".audit_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  r record;
+begin
+  if tg_op = 'DELETE' then r := old; else r := new; end if;
+
+  if tg_table_name = 'appointments_schedule' then
+    perform "kvk-1886".write_audit(
+      case
+        when tg_op = 'INSERT' then 'Assigned'
+        when tg_op = 'DELETE' then 'Removed appointment'
+        when r.is_locked then 'Locked'
+        else 'Unlocked'
+      end,
+      format('%s · Day %s · %s %s UTC', "kvk-1886".player_name(r.user_id), r.day_number, r.assigned_title, r.time_slot));
+  elsif tg_table_name = 'prep_applications' then
+    perform "kvk-1886".write_audit(
+      case when r.status = 'rejected' then 'Rejected request' else 'Restored request' end,
+      format('%s · Day %s · %s %s UTC', "kvk-1886".player_name(r.user_id), r.day_number, r.requested_title, r.time_slot));
+  elsif tg_table_name = 'day_settings' then
+    perform "kvk-1886".write_audit(
+      case when r.auto_assign then 'Resumed automatic assignment' else 'Froze schedule' end,
+      format('Day %s', r.day_number));
+  else
+    perform "kvk-1886".write_audit('Changed role', format('%s is now %s', r.in_game_name, r.role));
+  end if;
+  return null;
+end
+$$;
+
+drop trigger if exists appointments_audit on "kvk-1886".appointments_schedule;
+create trigger appointments_audit
+  after insert or delete on "kvk-1886".appointments_schedule
+  for each row execute function "kvk-1886".audit_change();
+
+drop trigger if exists appointments_lock_audit on "kvk-1886".appointments_schedule;
+create trigger appointments_lock_audit
+  after update on "kvk-1886".appointments_schedule
+  for each row when (old.is_locked is distinct from new.is_locked)
+  execute function "kvk-1886".audit_change();
+
+drop trigger if exists prep_applications_audit on "kvk-1886".prep_applications;
+create trigger prep_applications_audit
+  after update of status on "kvk-1886".prep_applications
+  for each row when (old.status is distinct from new.status and 'rejected' in (old.status, new.status))
+  execute function "kvk-1886".audit_change();
+
+drop trigger if exists day_settings_audit on "kvk-1886".day_settings;
+create trigger day_settings_audit
+  after update on "kvk-1886".day_settings
+  for each row when (old.auto_assign is distinct from new.auto_assign)
+  execute function "kvk-1886".audit_change();
+
+drop trigger if exists profiles_audit on "kvk-1886".profiles;
+create trigger profiles_audit
+  after update on "kvk-1886".profiles
+  for each row when (old.role is distinct from new.role)
+  execute function "kvk-1886".audit_change();
+
+-- Staff delete a player's whole application for one day. The only way to delete someone else's rows,
+-- so it is always logged. A locked appointment stops it: unlock first. Returns rows deleted.
+create or replace function "kvk-1886".delete_application(p_user uuid, p_day integer)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_count integer;
+begin
+  if not "kvk-1886".is_manager() then
+    raise exception 'Only staff can delete applications';
+  end if;
+
+  delete from "kvk-1886".prep_applications where user_id = p_user and day_number = p_day;
+  get diagnostics v_count = row_count;
+
+  if v_count > 0 then
+    perform "kvk-1886".write_audit(
+      'Deleted application',
+      format('%s · Day %s · %s requested time(s)', "kvk-1886".player_name(p_user), p_day, v_count));
+  end if;
+  return v_count;
+end
+$$;
+
+---------------------------------------------------------------------------
 -- Privileges
 ---------------------------------------------------------------------------
 revoke all on all tables in schema "kvk-1886" from anon, authenticated;
@@ -778,6 +924,7 @@ grant select, insert, update, delete on "kvk-1886".prep_applications to authenti
 grant select, insert, update, delete on "kvk-1886".appointments_schedule to authenticated;
 grant select on "kvk-1886".day_settings to anon, authenticated;
 grant update (auto_assign) on "kvk-1886".day_settings to authenticated;
+grant select on "kvk-1886".audit_log to authenticated;
 grant all on all tables in schema "kvk-1886" to service_role;
 
 grant execute on function "kvk-1886".get_public_schedule(), "kvk-1886".get_public_waiting() to anon, authenticated;
@@ -785,6 +932,8 @@ grant execute on function
   "kvk-1886".title_allowed(integer, text),
   "kvk-1886".current_role_name(),
   "kvk-1886".is_manager(),
+  "kvk-1886".is_admin(),
+  "kvk-1886".delete_application(uuid, integer),
   "kvk-1886".submit_application(integer, text, text[], jsonb, text),
   "kvk-1886".assign_appointment(uuid, text, text, boolean),
   "kvk-1886".get_schedule_player_ids()
@@ -799,6 +948,12 @@ alter table "kvk-1886".prep_applications     enable row level security;
 alter table "kvk-1886".appointments_schedule enable row level security;
 alter table "kvk-1886".day_settings          enable row level security;
 alter table "kvk-1886".power_snapshots       enable row level security;
+alter table "kvk-1886".audit_log             enable row level security;
+
+drop policy if exists audit_admin_read on "kvk-1886".audit_log;
+create policy audit_admin_read on "kvk-1886".audit_log
+  for select to authenticated
+  using ("kvk-1886".is_admin());
 
 drop policy if exists day_settings_read on "kvk-1886".day_settings;
 create policy day_settings_read on "kvk-1886".day_settings
@@ -821,8 +976,8 @@ drop policy if exists profiles_insert_own on "kvk-1886".profiles;
 drop policy if exists profiles_update on "kvk-1886".profiles;
 create policy profiles_update on "kvk-1886".profiles
   for update to authenticated
-  using ("kvk-1886".current_role_name() in ('king', 'admin'))
-  with check ("kvk-1886".current_role_name() in ('king', 'admin'));
+  using ("kvk-1886".is_admin())
+  with check ("kvk-1886".is_admin());
 
 -- prep_applications: players own their pending rows; managers see and update all
 drop policy if exists prep_select on "kvk-1886".prep_applications;
@@ -890,8 +1045,11 @@ create policy kvk1886_verification_select on storage.objects
   );
 
 ---------------------------------------------------------------------------
--- Bootstrap: after registering and submitting your profile once, run:
+-- Bootstrap.
 --
---   update "kvk-1886".profiles set role = 'admin'
---    where id = (select id from auth.users where email = 'you@example.com');
+-- Make an account that has registered at /login an admin (use 'staff' for staff):
+--
+--   insert into "kvk-1886".profiles (id, in_game_name, alliance_tag, tc_level, role)
+--   select id, 'Admin', '', 0, 'admin' from auth.users where email = 'you@example.com'
+--   on conflict (id) do update set role = excluded.role;
 ---------------------------------------------------------------------------

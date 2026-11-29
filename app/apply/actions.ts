@@ -14,6 +14,7 @@ import { TIME_SLOTS, isTimeSlot } from "@/lib/slots";
 import { runAutoAssign } from "@/lib/runAutoAssign";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { isOpenDay } from "@/lib/focus";
 import { isDay, isTitleAllowed } from "@/lib/titles";
 
 /** Typed by hand only when the lookup service cannot be reached. */
@@ -80,6 +81,7 @@ export async function submitApplication(input: ApplicationInput): Promise<Submit
   const slots = [...new Set(Array.isArray(input.slots) ? input.slots : [])];
   if (!isPlayerId(input.playerId)) return fail("Enter your numeric Player ID.");
   if (!isDay(input.day) || !isTitleAllowed(input.day, input.title)) return fail("That title is not available on this day.");
+  if (!isOpenDay(input.day)) return fail("Applications are not open for this day.");
   if (slots.length === 0 || !slots.every(isTimeSlot)) return fail("Select at least one valid time slot.");
 
   const troops = input.day === 4;

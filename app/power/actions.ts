@@ -3,6 +3,7 @@
 import { createHmac } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import { logAction } from "@/lib/audit";
 import { getViewer } from "@/lib/auth";
 import { STALE_MS, pullState, type PullRow } from "@/lib/powerPull";
 import { publicError } from "@/lib/publicError";
@@ -11,10 +12,10 @@ import { buildSnapshot, createGet } from "@/scripts/power-stats.mjs";
 
 export type PullResult = { error?: string };
 
-/** Starts a pull in the background. Staff only: it spends the shared MightPulse quota. */
+/** Starts a pull in the background. Admins only: it spends the shared MightPulse quota. */
 export async function refreshPower(): Promise<PullResult> {
-  const { isManager } = await getViewer();
-  if (!isManager) return { error: "Only MOJ, King or Admin can do that." };
+  const { isAdmin } = await getViewer();
+  if (!isAdmin) return { error: "Only an admin can do that." };
   const key = process.env.MIGHTPULSE_API_KEY;
   const secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const admin = createAdminClient();
@@ -38,6 +39,8 @@ export async function refreshPower(): Promise<PullResult> {
   if (started.error) {
     return { error: started.error.code === "23505" ? "A refresh is already running." : publicError(started.error) };
   }
+
+  await logAction("Refreshed power rankings");
 
   after(async () => {
     const finish = async (values: { status: "done" | "failed"; data?: object }) => {

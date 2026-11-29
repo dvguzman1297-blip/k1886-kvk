@@ -5,6 +5,7 @@ import { ResourceIcon } from "@/components/resource-icon";
 import { UpgradePlan } from "@/components/upgrade-plan";
 import { POINT_VALUES, RESOURCE_LABELS, formatDuration, formatPoints, pointBreakdown } from "@/lib/calculator";
 import { isRanked, troopLabel } from "@/lib/dayResources";
+import { isShownItem } from "@/lib/focus";
 import { rankScore } from "@/lib/matching";
 import { DAY_CONFIG, type Day } from "@/lib/titles";
 
@@ -71,7 +72,7 @@ export function PlayerBreakdown({ day, title, children, declared, tcLevel, onClo
               </tr>
             </thead>
             <tbody>
-              {pointBreakdown(declared).map((r) => (
+              {pointBreakdown(declared).filter((r) => isShownItem(r.key)).map((r) => (
                 <tr key={r.key} className="border-b border-slate-800">
                   <td className="py-2">
                     <ResourceIcon name={r.key} className="mr-1.5 inline size-6 align-middle" />
