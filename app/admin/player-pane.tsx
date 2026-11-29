@@ -1,12 +1,13 @@
 "use client";
 
 import { PlayerBreakdown } from "@/components/player-breakdown";
+import { PlayerId } from "@/components/player-id";
 import { RESOURCE_LABELS, formatPoints, pointBreakdown, speedupSummary } from "@/lib/calculator";
 import { DAY_RESOURCES, dayTypes } from "@/lib/dayResources";
 import { rankApplicants } from "@/lib/matching";
 import { tagText, tcText } from "@/lib/player";
 import { slotRanges } from "@/lib/timeRange";
-import { hasSlots, type Day } from "@/lib/titles";
+import type { Day } from "@/lib/titles";
 import type { ApplicationWithProfile, Appointment } from "@/lib/types";
 
 interface Props {
@@ -22,7 +23,7 @@ export function PlayerPane({ day, applications, appointments, onClose }: Props) 
   // Requests can differ in what they declare (CM vs NA); show the highest-scoring one.
   const best = rankApplicants(applications)[0];
   const player = best.profiles;
-  const requested = slotRanges(applications.filter((a) => a.status !== "rejected" && a.time_slot).map((a) => a.time_slot));
+  const requested = slotRanges(applications.filter((a) => a.status !== "rejected").map((a) => a.time_slot));
   const items = pointBreakdown(best).filter((r) => r.key !== "speedups_mins");
   const speedupTypes = DAY_RESOURCES[day].speedups;
 
@@ -41,14 +42,14 @@ export function PlayerPane({ day, applications, appointments, onClose }: Props) 
     >
       <p>
         {tcText(player)}
-        {player.player_id && ` · ID ${player.player_id}`}
         {!player.verified && " · ID not checked"}
       </p>
+      {player.player_id && <PlayerId id={player.player_id} />}
       {items.length > 0 && (
         <p>Has {items.map((r) => `${RESOURCE_LABELS[r.key].short} ${formatPoints(r.quantity)}`).join(" · ")}</p>
       )}
       {speedupTypes.length > 0 && <p>Speedups: {speedupSummary(best, dayTypes(day, Boolean(best.research_speedups_mins)))}</p>}
-      {hasSlots(day) && <p>Requested time: {requested.length ? `${requested.join(", ")} UTC` : "none"}</p>}
+      <p>Requested time: {requested.length ? `${requested.join(", ")} UTC` : "none"}</p>
       {appointments.map((a) => (
         <p key={a.id} className="text-emerald-300">
           Assigned {a.assigned_title} at {a.time_slot} UTC

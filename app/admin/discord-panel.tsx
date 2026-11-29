@@ -2,26 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { postScheduleToDiscord, type ActionResult } from "./actions";
+import { CopyButton } from "@/components/copy-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
-
-export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      setState("copied");
-    } catch {
-      setState("failed"); // Clipboard needs HTTPS or localhost.
-    }
-    setTimeout(() => setState("idle"), 2000);
-  }
-  return (
-    <Button size="sm" variant="outline" onClick={copy}>
-      {state === "copied" ? "Copied ✓" : state === "failed" ? "Select and copy manually" : label}
-    </Button>
-  );
-}
 
 export function DiscordPanel({ day, messages, canPost }: { day: number; messages: string[]; canPost: boolean }) {
   const [result, setResult] = useState<ActionResult | null>(null);

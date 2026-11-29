@@ -18,7 +18,7 @@ export function ApplyDialog({ day, applicant }: { day: Day; applicant: Applicant
   /** The day the form was opened for; null until first opened. */
   const [formDay, setFormDay] = useState<Day | null>(null);
   const [open, setOpen] = useState(false);
-  const { titles, focus } = DAY_CONFIG[day];
+  const { focus } = DAY_CONFIG[day];
 
   useEffect(() => {
     const element = dialog.current;
@@ -47,7 +47,7 @@ export function ApplyDialog({ day, applicant }: { day: Day; applicant: Applicant
           setOpen(true);
         }}
       >
-        {titles.length > 0 ? `+ Apply for Day ${day}` : `+ Send Day ${day} resources`} · {focus}
+        + Apply for Day {day} · {focus}
       </Button>
 
       {/* Stays mounted once opened, so closing by accident loses nothing. */}

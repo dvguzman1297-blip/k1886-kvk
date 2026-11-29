@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
 import { POINT_VALUES, RESOURCE_KEYS } from "@/lib/calculator";
-import { DAYS, TITLES, hasSlots, isTitleAllowed } from "@/lib/titles";
+import { DAYS, TITLES, isTitleAllowed, titlesForDay } from "@/lib/titles";
 import { dayPoints, resourcesForDay } from "@/lib/dayResources";
 
 const STUBS = `
@@ -94,12 +94,11 @@ describe("parity with TypeScript", () => {
     // A different quantity per field catches swapped multipliers.
     const all = Object.fromEntries(RESOURCE_KEYS.map((k, i) => [k, i + 3]));
     for (const day of DAYS) {
-      const slotted = hasSlots(day);
-      await submit(ALICE, day, day === 4 ? "Noble Advisor" : "Chief Minister", slotted ? ["10:00"] : [], all);
+      await submit(ALICE, day, titlesForDay(day).at(-1)!, ["10:00"], all);
       const { rows } = await db.query<Record<string, string>>(
         `select * from "kvk-1886".prep_applications
-          where user_id = $1 and day_number = $2 and time_slot is not distinct from $3`,
-        [ALICE, day, slotted ? "10:00" : null],
+          where user_id = $1 and day_number = $2 and time_slot = '10:00'`,
+        [ALICE, day],
       );
       const expected = resourcesForDay(day, all);
       for (const key of RESOURCE_KEYS) expect(Number(rows[0][key]), `day ${day} ${key}`).toBe(expected[key]);
@@ -108,23 +107,13 @@ describe("parity with TypeScript", () => {
     expect(Object.keys(POINT_VALUES)).toHaveLength(20);
   });
 
-  it("keeps one untitled, slotless declaration per player on days without titles", async () => {
-    const rows = async () =>
-      (
-        await db.query(
-          `select requested_title as title, time_slot as slot, master_emblems_count::int as emblems
-             from "kvk-1886".prep_applications where user_id = $1 and day_number = 3`,
-          [BOB],
-        )
-      ).rows;
-    await submit(BOB, 3, "Chief Minister", ["01:00"], { master_emblems_count: 1 });
-    await submit(BOB, 3, "Chief Minister", [], { master_emblems_count: 2 });
-    expect(await rows()).toEqual([{ title: null, slot: null, emblems: 2 }]);
-    const waiting = await db.query(`select 1 from "kvk-1886".get_public_waiting() where day_number = 3`);
-    expect(waiting.rows).toHaveLength(0);
-    await expect(
-      assign(MOJ, (await db.query<{ id: string }>(`select id from "kvk-1886".prep_applications where user_id = $1 and day_number = 3`, [BOB])).rows[0].id, "01:00"),
-    ).rejects.toThrow(/appt_title_for_day/);
+  it("schedules untitled turns on Days 3 and 5, one per window", async () => {
+    await expect(submit(BOB, 3, "Chief Minister", ["01:00"], {})).rejects.toThrow(/prep_title_for_day/);
+    await submit(BOB, 3, "Turn", ["01:00"], {});
+    await submit(MOJ, 3, "Turn", ["01:00"], {});
+    await assign(MOJ, await appId(BOB, 3, "01:00", "Turn"), "01:00", "Turn");
+    await expect(assign(MOJ, await appId(MOJ, 3, "01:00", "Turn"), "01:00", "Turn")).rejects.toThrow(/already assigned/);
+    await db.query(`delete from "kvk-1886".prep_applications where day_number = 3 and requested_title = 'Turn'`);
   });
 
   it("keeps troop level and mode on Day 4 only, within range", async () => {
@@ -311,6 +300,7 @@ describe("manager scheduling", () => {
     const { rows } = await as<{ in_game_name: string }>(null, `select * from "kvk-1886".get_public_schedule()`);
     expect(rows.map((r) => r.in_game_name).sort()).toEqual(["Alice", "Bob"]);
     expect(Object.keys(rows[0])).not.toContain("user_id");
+    expect(Object.keys(rows[0])).toContain("player_id");
     expect(Object.keys(rows[0])).not.toContain("verification_image_url");
   });
 

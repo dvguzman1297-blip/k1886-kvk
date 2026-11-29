@@ -31,7 +31,8 @@ export function playerHandle(p: { in_game_name: string; alliance_tag: string }):
 }
 
 export function pingLine(p: PingLine): string {
-  return `${playerHandle(p)} - You are assigned as **${p.assigned_title}** at **${p.time_slot} UTC**`;
+  const what = p.assigned_title === "Turn" ? "You have a **turn**" : `You are assigned as **${p.assigned_title}**`;
+  return `${playerHandle(p)} - ${what} at **${p.time_slot} UTC**`;
 }
 
 /** Joins lines under a header, splitting to respect Discord's limit. */

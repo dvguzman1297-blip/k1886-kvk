@@ -17,7 +17,6 @@ export interface Profile {
   created_at: string;
 }
 
-/** On days without titles, time_slot and requested_title are null in the database. */
 export interface PrepApplication extends Resources {
   id: string;
   user_id: string;
@@ -59,6 +58,8 @@ export interface Appointment {
 
 /** Row returned by "kvk-1886".get_public_schedule(). */
 export interface ScheduleEntry extends Resources {
+  /** Public on the timetable, by the kingdom's choice. */
+  player_id?: string | null;
   research_speedups_mins?: number;
   troop_level?: number;
   troop_mode?: string | null;

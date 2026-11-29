@@ -51,7 +51,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 </>
               ) : (
                 <Link href="/login" className="rounded-lg px-2 py-2 text-slate-300 hover:text-emerald-300">
-                  Staff sign in
+                  R4/R5 Sign-in
                 </Link>
               )}
             </div>

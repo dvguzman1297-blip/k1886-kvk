@@ -38,9 +38,9 @@ Next.js 16 (App Router) · TypeScript · Supabase · Tailwind CSS 4 with shadcn-
 | ---- | ------------ | ------------------------------ |
 | 1    | Construction | Chief Minister                 |
 | 2    | Research     | Chief Minister                 |
-| 3    | Pet Training | none (resources only)          |
+| 3    | Pet Training | none: untitled turns           |
 | 4    | Training     | Chief Minister, Noble Advisor  |
-| 5    | Power Boost  | none (resources only)          |
+| 5    | Power Boost  | none: untitled turns           |
 
 - One holder per title per 30-minute window, and one title per player per window (enforced by the database).
 - A player **may** hold several different windows on one day. The Command Center marks who already has one.
@@ -120,6 +120,8 @@ each item to its file.
 ## Limits
 
 - A Player ID is not proof of identity: anyone who knows it can apply as that player.
+- Player IDs of seated players are public on the timetable (kingdom's choice), so watch for
+  **Same ID, other device** in the Command Center.
 - Applications are tied to the browser. The same Player ID from a second device is a second entry, flagged in
   the Command Center; the old one cannot be edited (the MOJ can reject it).
 - Entering a different Player ID in the same browser creates a new player. Supabase rate-limits anonymous

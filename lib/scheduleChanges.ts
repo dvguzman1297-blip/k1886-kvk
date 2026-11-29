@@ -41,7 +41,10 @@ export function changeLine({ seat, kind, from }: Change): string {
   const who = playerHandle(seat);
   if (kind === "lost") return `${who} - You no longer hold ${slot(seat)}`;
   const note = seat.outside ? " - later than your chosen times" : "";
-  if (kind === "new") return `${who} - You are assigned as ${slot(seat)}${note}`;
+  if (kind === "new") {
+    const verb = seat.assigned_title === "Turn" ? "You are down for" : "You are assigned as";
+    return `${who} - ${verb} ${slot(seat)}${note}`;
+  }
   return `${who} - Moved to ${slot(seat)} (was ${from!.assigned_title === seat.assigned_title ? "" : `${from!.assigned_title} `}${from!.time_slot} UTC)${note}`;
 }
 

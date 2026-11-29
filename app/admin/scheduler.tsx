@@ -1,24 +1,18 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition } from "react";
-import {
-  assignAppointment,
-  getScreenshotUrl,
-  removeAppointment,
-  setApplicationStatus,
-  setAppointmentLock,
-  type ActionResult,
-} from "./actions";
-import { CopyButton } from "./discord-panel";
+import { useMemo, useRef, useState } from "react";
+import { assignAppointment, removeAppointment, setApplicationStatus, setAppointmentLock } from "./actions";
 import { PlayerPane } from "./player-pane";
+import { SHORT, playerFlags, useStaffActions } from "./shared";
+import { CopyButton } from "@/components/copy-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
-import { formatCompactPoints, formatPoints, speedupSummary, summarizeItems } from "@/lib/calculator";
-import { dayTypes, troopLabel } from "@/lib/dayResources";
+import { Card } from "@/components/ui/card";
+import { formatPoints } from "@/lib/calculator";
+import { troopLabel } from "@/lib/dayResources";
 import { pingLine } from "@/lib/discord";
-import { tagText, tcText } from "@/lib/player";
 import { adjacentApplicants, applicantsForSlot, rankScore, requestForTitle, suggestedApplicant, type Applicant } from "@/lib/matching";
+import { tagText, tcText } from "@/lib/player";
 import { TIME_SLOTS } from "@/lib/slots";
 import { titlesForDay, type Day, type Title } from "@/lib/titles";
 import type { ApplicationWithProfile, Appointment } from "@/lib/types";
@@ -28,38 +22,22 @@ interface Props {
   day: Day;
   applications: ApplicationWithProfile[];
   appointments: Appointment[];
+  /** The selected window, owned by the parent so other tabs can jump to one. */
+  slot: string;
+  onSlot: (slot: string) => void;
 }
 
-const SHORT: Record<Title, string> = { "Chief Minister": "CM", "Noble Advisor": "NA" };
+const quiet = "cursor-pointer text-xs underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-50";
 
-export function Scheduler({ day, applications, appointments }: Props) {
+export function Scheduler({ day, applications, appointments, slot, onSlot }: Props) {
   const titles = titlesForDay(day);
-  const [slot, setSlot] = useState(
-    () => TIME_SLOTS.find((s) => applicantsForSlot(applications, s).some((a) => a.requests.some((r) => r.status === "pending"))) ?? "00:00",
-  );
-  const [error, setError] = useState<string | null>(null);
-  /** user_id of the player shown in the side pane. */
+  /** user_id of the player shown in the popup. */
   const [detail, setDetail] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const { error, setError, pending, run, openScreenshot } = useStaffActions();
   const panel = useRef<HTMLDivElement>(null);
 
   const appById = useMemo(() => new Map(applications.map((a) => [a.id, a])), [applications]);
-  const holder = useMemo(
-    () => new Map(appointments.map((a) => [`${a.time_slot}|${a.assigned_title}`, a])),
-    [appointments],
-  );
-
-  function run(action: () => Promise<ActionResult>) {
-    setError(null);
-    startTransition(async () => {
-      try {
-        const result = await action();
-        if (!result.ok) setError(result.error);
-      } catch {
-        setError("Could not reach the server. Try again.");
-      }
-    });
-  }
+  const holder = useMemo(() => new Map(appointments.map((a) => [`${a.time_slot}|${a.assigned_title}`, a])), [appointments]);
 
   function assign(app: ApplicationWithProfile, title: Title) {
     const current = holder.get(`${slot}|${title}`);
@@ -75,24 +53,10 @@ export function Scheduler({ day, applications, appointments }: Props) {
     run(() => assignAppointment(app.id, slot, title, Boolean(current), day));
   }
 
-  function openScreenshot(path: string) {
-    // Open synchronously so popup blockers allow it, then point it at the signed URL.
-    const tab = window.open("about:blank", "_blank");
-    if (tab) tab.opener = null;
-    startTransition(async () => {
-      const { url, error } = await getScreenshotUrl(path);
-      if (url && tab) tab.location.href = url;
-      else {
-        tab?.close();
-        setError(error ?? "Allow pop-ups to view screenshots.");
-      }
-    });
-  }
-
   function selectSlot(next: string) {
-    setSlot(next);
+    onSlot(next);
     setError(null);
-    // On narrow screens the panel is below the grid.
+    // On narrow screens the panel is below the list.
     if (window.innerWidth < 1024) panel.current?.scrollIntoView({ behavior: "smooth" });
   }
 
@@ -102,84 +66,88 @@ export function Scheduler({ day, applications, appointments }: Props) {
   const suggestion = suggestedApplicant(applications, appointments, slot);
   const detailApplications = detail ? applications.filter((a) => a.user_id === detail) : [];
 
+  const nameButton = (app: ApplicationWithProfile) => (
+    <button type="button" title="Show details" className="cursor-pointer text-left font-semibold break-all hover:text-emerald-300" onClick={() => setDetail(app.user_id)}>
+      {app.profiles.in_game_name}
+    </button>
+  );
+
   const applicantRow = (applicant: Applicant, rank?: number) => {
     const { best: app, requests } = applicant;
     const placed = appointments.filter((a) => a.user_id === app.user_id);
+    const here = placed.some((a) => a.time_slot === slot);
     const screenshot = requests.find((r) => r.verification_image_url)?.verification_image_url;
-    // The same Player ID from a second browser: possibly a new device, possibly an impostor.
-    const duplicated = applications.some(
-      (a) => a.user_id !== app.user_id && a.profiles.player_id && a.profiles.player_id === app.profiles.player_id,
-    );
     return (
-      <li key={app.user_id} className="rounded-lg border border-slate-800 p-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {rank !== undefined && <span className="font-mono text-xs text-slate-500">#{rank}</span>}
-          <button
-            type="button"
-            title="Show details"
-            className="cursor-pointer text-left font-semibold break-all underline decoration-slate-500 decoration-dotted underline-offset-4 hover:text-emerald-300"
-            onClick={() => setDetail(app.user_id)}
-          >
-            {app.profiles.in_game_name}
-          </button>
-          <span className="text-xs text-slate-400">
-            {[tagText(app.profiles.alliance_tag), tcText(app.profiles), app.profiles.player_id && `ID ${app.profiles.player_id}`]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
-          {app.user_id === suggestion?.best.user_id && <Badge tone="green">★ Best open pick</Badge>}
-          {app.troop_level ? <Badge tone="green">{troopLabel(app)}</Badge> : null}
-          <span className="ml-auto font-semibold text-emerald-300 tabular-nums">
-            {formatPoints(rankScore(app))}
-          </span>
+      <li key={app.user_id} className="py-3 first:pt-0 last:pb-0">
+        <div className="flex items-baseline gap-2">
+          {rank !== undefined && <span className="w-6 shrink-0 font-mono text-xs text-slate-500">{rank}</span>}
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              {nameButton(app)}
+              <span className="text-xs text-slate-500">
+                {[tagText(app.profiles.alliance_tag).trim(), tcText(app.profiles), troopLabel(app)].filter(Boolean).join(" · ")}
+              </span>
+              {app.user_id === suggestion?.best.user_id && <Badge tone="green">★ Best pick</Badge>}
+            </div>
+            <div className="mt-1 flex flex-wrap gap-1.5 empty:hidden">
+              {placed.map((p) => (
+                <Badge key={p.id} tone="green">
+                  Has {SHORT[p.assigned_title]} {p.time_slot}
+                </Badge>
+              ))}
+              {playerFlags(applications, app.user_id).map((f) => (
+                <Badge key={f.label} tone={f.tone}>
+                  {f.label}
+                </Badge>
+              ))}
+            </div>
+          </div>
+          <span className="shrink-0 font-semibold text-emerald-300 tabular-nums">{formatPoints(rankScore(app))}</span>
         </div>
-        <p className="mt-1 text-xs text-slate-400">{summarizeItems(app, 6)}</p>
-        {(app.speedups_mins > 0 || (app.general_speedups_mins ?? 0) > 0) && (
-          <p className="text-xs text-slate-500">Speedups: {speedupSummary(app, dayTypes(day, Boolean(app.research_speedups_mins)))}</p>
-        )}
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          {requests.map((r) => (
-            <Badge key={r.id}>
-              Asked {SHORT[r.requested_title]} {r.time_slot}
-            </Badge>
-          ))}
-          {placed.map((p) => (
-            <Badge key={p.id} tone="green">
-              Has {SHORT[p.assigned_title]} {p.time_slot}
-            </Badge>
-          ))}
-          {!app.profiles.verified && <Badge tone="red">ID not checked</Badge>}
-          {duplicated && <Badge tone="red">Same ID from another device</Badge>}
-          {screenshot ? (
-            <button type="button" className="cursor-pointer text-xs text-sky-300 underline" onClick={() => openScreenshot(screenshot)}>
-              Screenshot
+        <div className={cn("mt-2 flex flex-wrap items-center gap-2", rank !== undefined && "pl-8")}>
+          {/* One title per player per window, so someone already seated here gets no buttons. */}
+          {!here &&
+            titles.map((t) => {
+              const current = holder.get(`${slot}|${t}`);
+              if (current?.is_locked) return null;
+              return (
+                <Button
+                  key={t}
+                  size="sm"
+                  // Solid only for the suggested player, so one action stands out.
+                  variant={!current && app.user_id === suggestion?.best.user_id ? "default" : "outline"}
+                  disabled={pending}
+                  onClick={() => assign(requestForTitle(applicant, t), t)}
+                >
+                  {current ? "Replace" : "Assign"} {titles.length > 1 ? SHORT[t] : ""}
+                </Button>
+              );
+            })}
+          <span className="ml-auto flex gap-4">
+            {screenshot && (
+              <button type="button" className={cn(quiet, "text-sky-300")} onClick={() => openScreenshot(screenshot)}>
+                Screenshot
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={pending}
+              className={cn(quiet, "text-slate-400 hover:text-red-300")}
+              onClick={() => {
+                if (!window.confirm(`Reject ${app.profiles.in_game_name} for ${slot} UTC? They will not be seated at this time.`)) return;
+                run(() => setApplicationStatus(requests.map((r) => r.id), "rejected", day));
+              }}
+            >
+              Reject
             </button>
-          ) : (
-            <Badge tone="amber">Unverified</Badge>
-          )}
-        </div>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {titles.map((t) => {
-            const current = holder.get(`${slot}|${t}`);
-            const isHolder = current?.user_id === app.user_id;
-            // One title per player per window.
-            const busy = placed.some((a) => a.time_slot === slot);
-            return (
-              <Button key={t} size="sm" disabled={pending || isHolder || current?.is_locked || busy} onClick={() => assign(requestForTitle(applicant, t), t)}>
-                {isHolder ? `✓ ${t}` : `${current ? "Replace" : "Assign"} ${t}`}
-              </Button>
-            );
-          })}
-          <Button size="sm" variant="destructive" disabled={pending} onClick={() => run(() => setApplicationStatus(requests.map((r) => r.id), "rejected", day))}>
-            Reject
-          </Button>
+          </span>
         </div>
       </li>
     );
   };
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       {detail && detailApplications.length > 0 && (
         <PlayerPane
           key={detail}
@@ -189,12 +157,12 @@ export function Scheduler({ day, applications, appointments }: Props) {
           onClose={() => setDetail(null)}
         />
       )}
-      {/* Capped on small screens too, so the assignment panel stays within reach. */}
-      <Card className="max-h-[45vh] overflow-y-auto p-2 sm:p-2 lg:max-h-[75vh]">
-        <ul className="space-y-1">
+
+      {/* All 48 windows on wide screens; a scroll box on phones so the panel below stays within reach. */}
+      <Card className="max-h-[45vh] overflow-y-auto p-1 sm:p-1 lg:max-h-none">
+        <ul className="divide-y divide-slate-800/60">
           {TIME_SLOTS.map((s) => {
-            const applicants = applicantsForSlot(applications, s);
-            const waiting = applicants.filter((a) => a.requests.some((r) => r.status === "pending")).length;
+            const waiting = applicantsForSlot(applications, s).filter((a) => a.requests.some((r) => r.status === "pending")).length;
             return (
               <li key={s}>
                 <button
@@ -202,32 +170,25 @@ export function Scheduler({ day, applications, appointments }: Props) {
                   aria-pressed={s === slot}
                   onClick={() => selectSlot(s)}
                   className={cn(
-                    "flex w-full cursor-pointer items-center gap-2 rounded-lg border px-2 py-1.5 text-left",
-                    s === slot ? "border-sky-500 bg-sky-950/40" : "border-transparent hover:bg-slate-800/60",
+                    "flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-1.5 text-left text-sm",
+                    s === slot ? "bg-sky-950/60 ring-1 ring-sky-500" : "hover:bg-slate-800/60",
                   )}
                 >
-                  <span className="w-12 font-mono text-sm">{s}</span>
-                  <span className="grid min-w-0 flex-1 auto-cols-fr grid-flow-col gap-1">
+                  <span className="w-11 shrink-0 font-mono text-slate-400">{s}</span>
+                  <span className="grid min-w-0 flex-1 auto-cols-fr grid-flow-col gap-2">
                     {titles.map((t) => {
                       const appt = holder.get(`${s}|${t}`);
-                      const app = appt && appById.get(appt.application_id);
+                      const name = appt && appById.get(appt.application_id)?.profiles.in_game_name;
                       return (
-                        <span
-                          key={t}
-                          className={cn(
-                            "truncate rounded-md border px-2 py-0.5 text-xs",
-                            appt ? "border-emerald-700 bg-emerald-950/50 text-emerald-200" : "border-dashed border-slate-700 text-slate-500",
-                          )}
-                        >
-                          {SHORT[t]}: {appt ? `${appt.is_locked ? "🔒 " : ""}${app?.profiles.in_game_name ?? "Assigned"}` : "open"}
+                        <span key={t} className={cn("truncate", appt ? "text-slate-100" : "text-slate-600")}>
+                          {titles.length > 1 && <span className="mr-1 text-[10px] text-slate-500">{SHORT[t]}</span>}
+                          {appt ? `${appt.is_locked ? "🔒 " : ""}${name ?? "Assigned"}` : "—"}
                         </span>
                       );
                     })}
                   </span>
-                  <span className="flex w-20 items-center justify-end gap-1.5 text-xs text-slate-400">
-                    {waiting > 0 && <span className="dot-amber" aria-hidden />}
-                    {applicants.length > 0 &&
-                      `${applicants.length} · ${applicants[0].best.troop_level ? `Lv ${applicants[0].best.troop_level} · ` : ""}${formatCompactPoints(rankScore(applicants[0].best))}`}
+                  <span className="w-8 shrink-0 text-right text-xs font-semibold text-amber-300" title={waiting ? `${waiting} waiting` : undefined}>
+                    {waiting > 0 && `+${waiting}`}
                   </span>
                 </button>
               </li>
@@ -236,9 +197,14 @@ export function Scheduler({ day, applications, appointments }: Props) {
         </ul>
       </Card>
 
-      <div ref={panel} className="scroll-mt-20 space-y-4">
-        <Card>
-          <CardTitle>{slot} UTC — assignments</CardTitle>
+      <div
+        ref={panel}
+        className="scroll-mt-20 space-y-5 rounded-xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto"
+      >
+        <section>
+          <h2 className="mb-2 text-lg font-bold">
+            <span className="font-mono">{slot}</span> <span className="text-sm font-normal text-slate-400">UTC</span>
+          </h2>
           {error && (
             <p role="alert" className="mb-3 rounded-md border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-200">
               {error}
@@ -249,59 +215,62 @@ export function Scheduler({ day, applications, appointments }: Props) {
               const appt = holder.get(`${slot}|${t}`);
               const app = appt && appById.get(appt.application_id);
               return (
-                <li key={t} className={cn("flex flex-wrap items-center gap-2 rounded-lg border p-3", appt ? "glow-green border-transparent" : "border-dashed border-slate-700")}>
-                  <span className="text-xs text-slate-400">{t}</span>
-                  <span className="font-semibold break-all">{app?.profiles.in_game_name ?? (appt ? "Assigned" : "Open")}</span>
-                  {appt && <Badge tone={appt.source === "auto" ? "neutral" : "amber"}>{appt.source === "auto" ? "Automatic" : "Set by staff"}</Badge>}
-                  {appt && !applications.some((a) => a.user_id === appt.user_id && a.time_slot === appt.time_slot) && (
-                    <Badge tone="amber">Not a time they chose</Badge>
-                  )}
+                <li key={t} className={cn("rounded-lg border p-3", appt ? "border-emerald-800 bg-emerald-950/30" : "border-dashed border-slate-700")}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-slate-400">{t}</span>
+                    {app ? nameButton(app) : <span className="font-semibold text-slate-500">{appt ? "Assigned" : "Open"}</span>}
+                    {appt?.source === "manual" && <Badge tone="amber">Set by staff</Badge>}
+                    {appt && !applications.some((a) => a.user_id === appt.user_id && a.time_slot === appt.time_slot) && (
+                      <Badge tone="amber">Not a time they chose</Badge>
+                    )}
+                  </div>
                   {appt && (
-                    <span className="ml-auto flex flex-wrap gap-2">
-                      {app && (
-                        <CopyButton
-                          label="Copy ping"
-                          text={pingLine({ ...app.profiles, assigned_title: t, time_slot: slot })}
-                        />
-                      )}
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
                       <Button size="sm" variant="outline" disabled={pending} onClick={() => run(() => setAppointmentLock(appt.id, !appt.is_locked, day))}>
-                        {appt.is_locked ? "Unlock" : "Lock"}
+                        {appt.is_locked ? "🔒 Unlock" : "Lock"}
                       </Button>
-                      <Button size="sm" variant="destructive" disabled={pending || appt.is_locked} onClick={() => run(() => removeAppointment(appt.id, day))}>
+                      {app && <CopyButton label="Copy ping" text={pingLine({ ...app.profiles, assigned_title: t, time_slot: slot })} />}
+                      <button
+                        type="button"
+                        disabled={pending || appt.is_locked}
+                        className={cn(quiet, "ml-auto text-slate-400 hover:text-red-300")}
+                        onClick={() => {
+                          if (window.confirm(`Remove ${app?.profiles.in_game_name ?? "this player"} from ${slot} UTC?`)) {
+                            run(() => removeAppointment(appt.id, day));
+                          }
+                        }}
+                      >
                         Remove
-                      </Button>
-                    </span>
+                      </button>
+                    </div>
                   )}
                 </li>
               );
             })}
           </ul>
-        </Card>
+        </section>
 
-        <Card>
-          <CardTitle>Applicants for {slot} ({ranked.length})</CardTitle>
+        <section>
+          <h3 className="mb-2 text-xs font-semibold tracking-widest text-slate-500 uppercase">Asked for this time · {ranked.length}</h3>
           {ranked.length === 0 && <p className="text-sm text-slate-500">Nobody requested this window.</p>}
-          <ul className="space-y-2">{ranked.map((a, i) => applicantRow(a, i + 1))}</ul>
-        </Card>
+          <ul className="divide-y divide-slate-800">{ranked.map((a, i) => applicantRow(a, i + 1))}</ul>
+        </section>
 
         {nearby.length > 0 && (
-          <details className="rounded-xl border border-slate-800 bg-slate-900/70 p-4" open={ranked.length === 0}>
-            <summary className="cursor-pointer text-sm font-semibold">
-              Adjacent windows (±30 min) — override candidates ({nearby.length})
-            </summary>
-            <ul className="mt-3 space-y-2">{nearby.map((a) => applicantRow(a))}</ul>
+          <details>
+            <summary className="cursor-pointer text-sm text-slate-300">Asked for 30 minutes either side · {nearby.length}</summary>
+            <ul className="mt-3 divide-y divide-slate-800">{nearby.map((a) => applicantRow(a))}</ul>
           </details>
         )}
 
         {rejected.length > 0 && (
-          <details className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-            <summary className="cursor-pointer text-sm font-semibold">Rejected ({rejected.length})</summary>
+          <details>
+            <summary className="cursor-pointer text-sm text-slate-300">Rejected · {rejected.length}</summary>
             <ul className="mt-3 space-y-2">
               {rejected.map((a) => (
                 <li key={a.id} className="flex items-center gap-2 text-sm">
-                  <span className="break-all">
-                    {a.profiles.in_game_name} · {SHORT[a.requested_title]} · {a.troop_level ? `Lv ${a.troop_level} · ` : ""}
-                    {formatPoints(rankScore(a))}
+                  <span className="min-w-0 break-all">
+                    {a.profiles.in_game_name} · {SHORT[a.requested_title]} · {formatPoints(rankScore(a))}
                   </span>
                   <Button size="sm" variant="outline" className="ml-auto" disabled={pending} onClick={() => run(() => setApplicationStatus([a.id], "pending", day))}>
                     Restore

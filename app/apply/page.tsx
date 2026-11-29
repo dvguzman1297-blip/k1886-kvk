@@ -60,11 +60,10 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
           <ul className="flex flex-wrap gap-2">
             {mine.map((a) => (
               <li key={a.id}>
-                <Badge tone={a.time_slot ? TONE[a.status] : "green"}>
+                <Badge tone={TONE[a.status]}>
                   Day {a.day_number} ·{" "}
-                  {a.time_slot
-                    ? `${a.time_slot} · ${a.requested_title} · ${a.troop_level ? `${troopLabel(a)} · ` : ""}${formatPoints(rankScore(a))} pts · ${a.status}`
-                    : `resources sent · ${formatPoints(a.calculated_prep_points)} pts`}
+                  {a.time_slot} · {a.requested_title} · {a.troop_level ? `${troopLabel(a)} · ` : ""}
+                  {formatPoints(rankScore(a))} pts · {a.status}
                 </Badge>
               </li>
             ))}

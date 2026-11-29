@@ -55,9 +55,9 @@ describe("titles and slots", () => {
   it("routes titles by day", () => {
     expect(titlesForDay(1)).toEqual(["Chief Minister"]);
     expect(titlesForDay(2)).toEqual(["Chief Minister"]);
-    expect(titlesForDay(3)).toEqual([]);
+    expect(titlesForDay(3)).toEqual(["Turn"]);
     expect(titlesForDay(4)).toEqual(["Chief Minister", "Noble Advisor"]);
-    expect(titlesForDay(5)).toEqual([]);
+    expect(titlesForDay(5)).toEqual(["Turn"]);
   });
 
   it("has 48 half-hour slots", () => {
@@ -281,7 +281,7 @@ describe("matching and metrics", () => {
       openSlots: 93,
       projectedPoints: 200,
     });
-    expect(scheduleMetrics(3, []).openSlots).toBe(0);
+    expect(scheduleMetrics(3, []).openSlots).toBe(48);
   });
 });
 

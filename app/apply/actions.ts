@@ -14,7 +14,7 @@ import { TIME_SLOTS, isTimeSlot } from "@/lib/slots";
 import { runAutoAssign } from "@/lib/runAutoAssign";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { hasSlots, isDay, isTitleAllowed } from "@/lib/titles";
+import { isDay, isTitleAllowed } from "@/lib/titles";
 
 /** Typed by hand only when the lookup service cannot be reached. */
 export interface ManualDetails {
@@ -27,8 +27,7 @@ export interface ApplicationInput {
   playerId: string;
   manual: ManualDetails | null;
   day: number;
-  /** Null, with no slots, on days without titles. */
-  title: string | null;
+  title: string;
   slots: string[];
   resources: Resources;
   /** Day 4 only: the troop level trained or promoted to, and how. */
@@ -78,12 +77,10 @@ export async function findPlayer(playerId: string): Promise<FindResult> {
 }
 
 export async function submitApplication(input: ApplicationInput): Promise<SubmitResult> {
-  const slotted = hasSlots(input.day);
-  const slots = slotted ? [...new Set(Array.isArray(input.slots) ? input.slots : [])] : [];
+  const slots = [...new Set(Array.isArray(input.slots) ? input.slots : [])];
   if (!isPlayerId(input.playerId)) return fail("Enter your numeric Player ID.");
-  if (!isDay(input.day)) return fail("Choose a prep day.");
-  if (slotted && !isTitleAllowed(input.day, input.title ?? "")) return fail("That title is not available on this day.");
-  if (slotted && (slots.length === 0 || !slots.every(isTimeSlot))) return fail("Select at least one valid time slot.");
+  if (!isDay(input.day) || !isTitleAllowed(input.day, input.title)) return fail("That title is not available on this day.");
+  if (slots.length === 0 || !slots.every(isTimeSlot)) return fail("Select at least one valid time slot.");
 
   const troops = input.day === 4;
   if (troops && !(isTroopLevel(input.troopLevel) && isTroopMode(input.troopMode))) {
@@ -175,7 +172,7 @@ export async function submitApplication(input: ApplicationInput): Promise<Submit
     // Applications are written as the player, so row-level security applies.
     const { data: written, error } = await supabase.rpc("submit_application", {
       p_day: input.day,
-      p_title: slotted ? input.title : null,
+      p_title: input.title,
       p_slots: slots,
       p_resources: {
         ...resources,
@@ -189,10 +186,6 @@ export async function submitApplication(input: ApplicationInput): Promise<Submit
     return { written, error, setting, planError: await runAutoAssign(input.day) };
   });
   if (error) return fail(publicError(error));
-  if (!slotted) {
-    revalidatePath("/", "layout");
-    return { ok: true, message: `Saved your Day ${input.day} resources.` };
-  }
 
   const mine = await admin
     .from("appointments_schedule")

@@ -13,7 +13,7 @@ grant usage on schema "kvk-1886" to anon, authenticated, service_role;
 
 ---------------------------------------------------------------------------
 -- Title rules. Mirrors lib/titles.ts (tests/schema.test.ts checks parity).
--- Days 1 and 2 have one title and Day 4 two. Days 3 and 5 take resources only.
+-- Days 1 and 2 have one title and Day 4 two. Days 3 and 5 grant none: their windows are 'Turn'.
 ---------------------------------------------------------------------------
 create or replace function "kvk-1886".title_allowed(p_day integer, p_title text)
 returns boolean
@@ -24,6 +24,7 @@ as $$
   select case
     when p_day in (1, 2) then p_title = 'Chief Minister'
     when p_day = 4 then p_title in ('Chief Minister', 'Noble Advisor')
+    when p_day in (3, 5) then p_title = 'Turn'
     else false
   end
 $$;
@@ -62,7 +63,7 @@ create table if not exists "kvk-1886".prep_applications (
   user_id                 uuid not null references "kvk-1886".profiles (id) on delete cascade,
   day_number              integer not null check (day_number between 1 and 5),
   time_slot               text not null check (time_slot ~ '^([01][0-9]|2[0-3]):(00|30)$'),
-  requested_title         text not null check (requested_title in ('Chief Minister', 'Noble Advisor')),
+  requested_title         text not null check (requested_title in ('Chief Minister', 'Noble Advisor', 'Turn')),
   speedups_mins           bigint not null default 0 check (speedups_mins between 0 and 1000000000),
   truegold_count          bigint not null default 0 check (truegold_count between 0 and 1000000000),
   truegold_dust_count     bigint not null default 0 check (truegold_dust_count between 0 and 1000000000),
@@ -165,29 +166,27 @@ alter table "kvk-1886".prep_applications
     end
   ) stored;
 
--- Days 3 and 5: one row per player holding the declared resources, with no title or time slot.
+-- Days 3 and 5 use the untitled 'Turn'. Removes anything an earlier version stored for those days
+-- without it (an entry with no time, or one under a minister title).
 alter table "kvk-1886".prep_applications
-  alter column time_slot drop not null,
-  alter column requested_title drop not null,
-  drop constraint if exists prep_title_for_day;
--- Removes entries made while those days still had titles.
+  drop constraint if exists prep_title_for_day,
+  drop constraint if exists prep_applications_requested_title_check;
 do $$
 begin
   if to_regclass('"kvk-1886".appointments_schedule') is not null then
-    update "kvk-1886".appointments_schedule set is_locked = false where day_number in (3, 5) and is_locked;
-    delete from "kvk-1886".appointments_schedule where day_number in (3, 5);
+    update "kvk-1886".appointments_schedule set is_locked = false
+     where day_number in (3, 5) and assigned_title <> 'Turn' and is_locked;
+    delete from "kvk-1886".appointments_schedule where day_number in (3, 5) and assigned_title <> 'Turn';
   end if;
 end
 $$;
-delete from "kvk-1886".prep_applications where day_number in (3, 5) and requested_title is not null;
+delete from "kvk-1886".prep_applications where day_number in (3, 5) and requested_title is distinct from 'Turn';
+drop index if exists "kvk-1886".prep_one_declaration;
 alter table "kvk-1886".prep_applications
-  add constraint prep_title_for_day check (
-    case when day_number in (3, 5) then requested_title is null and time_slot is null
-         else requested_title is not null and time_slot is not null
-              and "kvk-1886".title_allowed(day_number, requested_title)
-    end);
-create unique index if not exists prep_one_declaration
-  on "kvk-1886".prep_applications (user_id, day_number) where time_slot is null;
+  alter column time_slot set not null,
+  alter column requested_title set not null,
+  add constraint prep_applications_requested_title_check check (requested_title in ('Chief Minister', 'Noble Advisor', 'Turn')),
+  add constraint prep_title_for_day check ("kvk-1886".title_allowed(day_number, requested_title));
 
 create index if not exists prep_applications_day_slot_idx
   on "kvk-1886".prep_applications (day_number, time_slot);
@@ -485,17 +484,11 @@ declare
   v_uid   uuid := auth.uid();
   v_image text := p_image;
   v_count integer;
-  -- Days without titles take one row with no title or slot.
-  v_slots text[] := p_slots;
-  v_title text := p_title;
 begin
   if v_uid is null then
     raise exception 'Sign in first';
   end if;
-  if p_day in (3, 5) then
-    v_slots := array[null::text];
-    v_title := null;
-  elsif coalesce(cardinality(p_slots), 0) not between 1 and 48 then
+  if coalesce(cardinality(p_slots), 0) not between 1 and 48 then
     raise exception 'Select between 1 and 48 time slots';
   end if;
 
@@ -503,15 +496,14 @@ begin
   if v_image is null then
     select a.verification_image_url into v_image
       from "kvk-1886".prep_applications a
-     where a.user_id = v_uid and a.day_number = p_day and a.requested_title is not distinct from v_title
+     where a.user_id = v_uid and a.day_number = p_day and a.requested_title = p_title
        and a.verification_image_url is not null
      order by a.created_at desc
      limit 1;
   end if;
 
   delete from "kvk-1886".prep_applications
-   where user_id = v_uid and day_number = p_day and requested_title is not distinct from v_title
-     and status = 'pending';
+   where user_id = v_uid and day_number = p_day and requested_title = p_title and status = 'pending';
 
   insert into "kvk-1886".prep_applications (
     user_id, day_number, time_slot, requested_title, verification_image_url,
@@ -524,7 +516,7 @@ begin
     troop_level, troop_mode
   )
   select
-    v_uid, p_day, s.slot, v_title, v_image,
+    v_uid, p_day, s.slot, p_title, v_image,
     coalesce((p_resources->>'speedups_mins')::bigint, 0),
     coalesce((p_resources->>'truegold_count')::bigint, 0),
     coalesce((p_resources->>'truegold_dust_count')::bigint, 0),
@@ -551,7 +543,7 @@ begin
     coalesce((p_resources->>'artisans_visions_count')::bigint, 0),
     coalesce((p_resources->>'troop_level')::integer, 0),
     p_resources->>'troop_mode'
-  from (select distinct unnest(v_slots) as slot) s
+  from (select distinct unnest(p_slots) as slot) s
   on conflict on constraint prep_one_per_slot do nothing;
 
   get diagnostics v_count = row_count;
@@ -613,7 +605,7 @@ end
 $$;
 
 -- The only public window into applications/profiles: assigned rows only,
--- no user ids and no screenshots.
+-- no user ids and no screenshots. In-game Player IDs are shown by the kingdom's choice.
 -- Dropped first because re-running may change the returned columns.
 drop function if exists "kvk-1886".get_public_schedule();
 create function "kvk-1886".get_public_schedule()
@@ -651,7 +643,8 @@ returns table (
   gilded_threads_count     bigint,
   artisans_visions_count   bigint,
   troop_level              integer,
-  troop_mode               text
+  troop_mode               text,
+  player_id                text
 )
 language sql
 stable
@@ -668,7 +661,8 @@ as $$
     a.roulette_spins, a.calculated_prep_points,
     a.master_emblems_count, a.master_manuscripts_count, a.research_speedups_mins,
     a.charm_guides_count, a.charm_designs_count, a.satin_count, a.gilded_threads_count, a.artisans_visions_count,
-    a.troop_level, a.troop_mode
+    a.troop_level, a.troop_mode,
+    p.player_id
   from "kvk-1886".appointments_schedule s
   join "kvk-1886".prep_applications a on a.id = s.application_id and a.status = 'approved'
   join "kvk-1886".profiles p on p.id = a.user_id
@@ -687,7 +681,6 @@ as $$
     from "kvk-1886".prep_applications a
     join "kvk-1886".profiles p on p.id = a.user_id
    where a.status = 'pending'
-     and a.time_slot is not null
      and not exists (
        select 1
          from "kvk-1886".appointments_schedule s

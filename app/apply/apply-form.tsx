@@ -28,7 +28,7 @@ import { rankScore } from "@/lib/matching";
 import { createClient } from "@/lib/supabase/client";
 import { VERIFICATION_BUCKET } from "@/lib/supabase/config";
 import { slotRanges } from "@/lib/timeRange";
-import { DAYS, DAY_CONFIG, hasSlots, titlesForDay, type Day, type Title } from "@/lib/titles";
+import { DAYS, DAY_CONFIG, titlesForDay, type Day, type Title } from "@/lib/titles";
 import type { Profile } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -97,9 +97,7 @@ export function ApplyForm({
   const inDialog = Boolean(onClose);
 
   const titles = titlesForDay(day);
-  /** False on days without titles: only the resources are sent. */
-  const slotted = hasSlots(day);
-  const title = titles.includes(chosenTitle) ? chosenTitle : (titles[0] ?? null);
+  const title = titles.includes(chosenTitle) ? chosenTitle : titles[0]!;
   const config = DAY_RESOURCES[day];
   const types = dayTypes(day, researchOnDayOne);
 
@@ -148,9 +146,9 @@ export function ApplyForm({
       setStep(1);
       return setError(missing);
     }
-    if (step === 1 && slotted) return goTo(2);
+    if (step === 1) return goTo(2);
     if (!enabled) return;
-    if (slotted && slots.size === 0) return setError("Select at least one time slot.");
+    if (slots.size === 0) return setError("Select at least one time slot.");
 
     startTransition(async () => {
       try {
@@ -167,7 +165,7 @@ export function ApplyForm({
           manual: manualDetails(player),
           day,
           title,
-          slots: slotted ? [...slots] : [],
+          slots: [...slots],
           resources,
           ownSpeedupsMins: ownMins,
           researchOnDayOne,
@@ -243,7 +241,7 @@ export function ApplyForm({
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <h2 className="text-lg leading-tight font-semibold text-slate-50">
-              {title ? `Apply for ${title}` : `Day ${day} resources`}
+              {title === "Turn" ? `Apply for a Day ${day} turn` : `Apply for ${title}`}
             </h2>
             <p className="mt-0.5 text-sm text-slate-400">
               Day {day} · {DAY_CONFIG[day].focus}
@@ -263,7 +261,7 @@ export function ApplyForm({
             </button>
           )}
         </div>
-        {!success && slotted && (
+        {!success && (
           <ol aria-label="Progress" className="mt-3 grid grid-cols-2 gap-2">
             {(["Your info", "Availability"] as const).map((label, i) => (
               <li key={label} aria-current={step === i + 1 ? "step" : undefined}>
@@ -291,9 +289,8 @@ export function ApplyForm({
               {success}
             </p>
             <p className="max-w-xs text-sm text-slate-400">
-              {slotted
-                ? "The MOJ will assign slots. Your time appears on the timetable once it is confirmed. To change it, apply again from this browser."
-                : "No title or time slot on this day. To change your figures, send them again from this browser."}
+              The MOJ will assign slots. Your time appears on the timetable once it is confirmed. To change it, apply
+              again from this browser.
             </p>
             <div className="mt-2 flex flex-wrap justify-center gap-2">
               <Button
@@ -326,7 +323,7 @@ export function ApplyForm({
                 )}
               </Section>
 
-              <Section title={slotted ? "Appointment" : "Prep day"}>
+              <Section title="Appointment">
                 <Choice
                   legend="Prep day"
                   name="day"
@@ -368,12 +365,13 @@ export function ApplyForm({
                       </Select>
                     </Field>
                     <Choice
+                      clearable
                       legend="Train or promote"
                       name="troop-mode"
                       value={troopMode ?? ""}
                       options={TROOP_MODES.map((m) => ({ value: m, label: TROOP_MODE_NAMES[m] }))}
                       onChange={(v) => {
-                        setTroopMode(v as TroopMode);
+                        setTroopMode(v ? (v as TroopMode) : null);
                         setError(null);
                       }}
                     />
@@ -507,20 +505,18 @@ export function ApplyForm({
               </p>
             </div>
             {/* Distinct keys keep one click from acting on both steps' buttons. */}
-            {step === 1 && slotted ? (
+            {step === 1 ? (
               // A submit button, so that Enter in any step 1 field continues too.
               <Button key="continue" type="submit" className="h-11 px-8">
                 Continue
               </Button>
             ) : (
               <div key="submit" className="flex gap-2">
-                {slotted && (
-                  <Button variant="outline" className="h-11" onClick={() => goTo(1)} disabled={pending}>
-                    Back
-                  </Button>
-                )}
+                <Button variant="outline" className="h-11" onClick={() => goTo(1)} disabled={pending}>
+                  Back
+                </Button>
                 <Button type="submit" className="h-11" disabled={pending || !enabled}>
-                  {pending ? "Submitting…" : slotted ? "Submit application" : "Send resources"}
+                  {pending ? "Submitting…" : "Submit application"}
                 </Button>
               </div>
             )}
@@ -548,12 +544,15 @@ function Choice({
   value,
   options,
   onChange,
+  clearable = false,
 }: {
   legend: string;
   name: string;
   value: string;
   options: { value: string; label: string; hint?: string }[];
   onChange: (value: string) => void;
+  /** Clicking the chosen option again unselects it (onChange gets ""). */
+  clearable?: boolean;
 }) {
   return (
     <fieldset>
@@ -564,7 +563,16 @@ function Choice({
             key={o.value}
             className="relative flex min-h-11 flex-1 basis-24 cursor-pointer flex-col items-center justify-center rounded-lg border border-slate-700 px-2 py-1.5 text-center text-slate-300 hover:border-slate-500 has-checked:border-emerald-400 has-checked:bg-emerald-950/50 has-checked:text-emerald-200 has-focus-visible:outline-2 has-focus-visible:outline-emerald-400"
           >
-            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="sr-only" />
+            <input
+              type="radio"
+              name={name}
+              value={o.value}
+              checked={value === o.value}
+              onChange={() => onChange(o.value)}
+              // A checked radio fires no change event, only a click.
+              onClick={() => clearable && value === o.value && onChange("")}
+              className="sr-only"
+            />
             <span className="text-sm font-medium">{o.label}</span>
             {o.hint && <span className="text-xs opacity-70">{o.hint}</span>}
           </label>

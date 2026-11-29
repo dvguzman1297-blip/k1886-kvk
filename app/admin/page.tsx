@@ -1,8 +1,5 @@
 import { redirect } from "next/navigation";
-import { AutoPanel } from "./auto-panel";
-import { Declarations } from "./declarations";
-import { DiscordPanel } from "./discord-panel";
-import { Scheduler } from "./scheduler";
+import { CommandCenter } from "./command-center";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { DayTabs } from "@/components/day-tabs";
 import { SetupNotice } from "@/components/setup-notice";
@@ -11,7 +8,7 @@ import { getViewer } from "@/lib/auth";
 import { discordMessages, type PingLine } from "@/lib/discord";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { DAY_CONFIG, parseDay } from "@/lib/titles";
+import { parseDay } from "@/lib/titles";
 import type { ApplicationWithProfile, Appointment } from "@/lib/types";
 
 const PAGE_SIZE = 1000; // PostgREST's default row cap.
@@ -55,23 +52,21 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <AutoRefresh />
-      <div>
-        <h1 className="text-2xl font-bold">MOJ / King Command Center</h1>
-        <p className="text-sm text-slate-400">Applicants ranked by point potential in every 30-minute window · UTC</p>
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <h1 className="text-xl font-bold sm:text-2xl">Command Center</h1>
+        <p className="text-sm text-slate-500">All times UTC</p>
       </div>
       <DayTabs basePath="/admin" active={day} />
-      {DAY_CONFIG[day].titles.length === 0 ? (
-        <Declarations key={day} day={day} applications={applications} />
-      ) : (
-        <>
-          <AutoPanel day={day} enabled={setting.data?.auto_assign ?? true} />
-          {/* key resets the selected slot when switching days */}
-          <Scheduler key={day} day={day} applications={applications} appointments={appointments} />
-          <DiscordPanel day={day} messages={discordMessages(day, pings)} canPost={Boolean(process.env.DISCORD_WEBHOOK_URL)} />
-        </>
-      )}
+      <CommandCenter
+        day={day}
+        applications={applications}
+        appointments={appointments}
+        autoAssign={setting.data?.auto_assign ?? true}
+        messages={discordMessages(day, pings)}
+        canPost={Boolean(process.env.DISCORD_WEBHOOK_URL)}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { ApplyDialog, type Applicant } from "@/components/apply-dialog";
 import { PlayerBreakdown } from "@/components/player-breakdown";
+import { PlayerId } from "@/components/player-id";
 import { ResourceIcon } from "@/components/resource-icon";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/form";
@@ -49,8 +50,6 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
   const [assignedOnly, setAssignedOnly] = useState(false);
   const offset = useUtcOffset();
   const [openId, setOpenId] = useState<string | null>(null);
-  /** Runs of open slots the viewer has expanded. */
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const now = useNow();
   const live = now === null ? null : currentSlot(now);
   const open = entries.find((e) => e.appointment_id === openId);
@@ -72,23 +71,6 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
   );
   const showLocal = offset !== null && offset !== 0;
   const nowSlot = live?.day === day ? live.slot : null;
-
-  // Three or more open slots in a row fold into one line; the slot in progress always shows.
-  type Line = (typeof rows)[number] | { gap: string; from: string; to: string; count: number };
-  const lines: Line[] = [];
-  for (let i = 0; i < rows.length; ) {
-    let end = i;
-    while (end < rows.length && !rows[end].entry && rows[end].slot !== nowSlot) end++;
-    const key = `${day} ${title} ${rows[i].slot}`;
-    if (end - i >= 3 && !expanded.has(key)) {
-      lines.push({ gap: key, from: rows[i].slot, to: rows[end - 1].slot, count: end - i });
-      i = end;
-    } else {
-      const stop = Math.max(end, i + 1);
-      lines.push(...rows.slice(i, stop));
-      i = stop;
-    }
-  }
 
   function pickDay(next: Day) {
     setDay(next);
@@ -218,29 +200,7 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/70">
-                {lines.map((line) => {
-                  if ("gap" in line) {
-                    return (
-                      // The same cells as other rows, so columns hidden on phones stay hidden.
-                      <tr
-                        key={line.gap}
-                        onClick={() => setExpanded(new Set(expanded).add(line.gap))}
-                        className="cursor-pointer text-slate-500 hover:bg-slate-800/50 hover:text-slate-300"
-                      >
-                        <td colSpan={2} className="px-3 py-1">
-                          <button type="button" aria-expanded={false} className="flex w-full cursor-pointer flex-wrap gap-x-3 py-1.5 text-left">
-                            <span className="font-mono">
-                              {line.from}–{line.to}
-                            </span>
-                            <span>{line.count} open slots</span>
-                          </button>
-                        </td>
-                        <td className="hidden md:table-cell" colSpan={items.length + (hasSpeedups ? 2 : 1)} />
-                        <td className="px-3 text-right text-xs text-emerald-300">Show</td>
-                      </tr>
-                    );
-                  }
-                  const { slot, entry } = line;
+                {rows.map(({ slot, entry }) => {
                   return (
                   <tr
                     key={slot}
@@ -273,7 +233,7 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
                         <td className="hidden px-3 py-2 text-center text-slate-300 md:table-cell">{tcText(entry)}</td>
                         {items.map((key) => (
                           <td key={key} className="hidden px-3 py-2 text-right text-slate-300 md:table-cell">
-                            {formatPoints(entry[key])}
+                            {formatPoints(entry[key] ?? 0)}
                           </td>
                         ))}
                         {hasSpeedups && (
@@ -324,6 +284,7 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
           }
         >
           <p>{tcText(open)}</p>
+          {open.player_id && <PlayerId id={open.player_id} />}
           <p className="text-emerald-300">
             Assigned {open.assigned_title} at {open.time_slot} UTC
             {showLocal && ` (${toLocalTime(open.time_slot, offset)} your time)`}
