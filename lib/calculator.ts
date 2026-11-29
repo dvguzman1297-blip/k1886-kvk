@@ -110,6 +110,17 @@ export function summarizeItems(input: Partial<Record<ResourceKey, unknown>>, lim
   return shown.join(" · ");
 }
 
+/** "general 10d (of 30d split across construction, research, training) · construction 2d" */
+export function speedupSummary(
+  app: { speedups_mins: number; day_speedups_mins: number; general_speedups_mins?: number; general_speedups_uses?: string[] },
+  dayType: string,
+): string {
+  const declared = app.general_speedups_mins ?? 0;
+  const uses = app.general_speedups_uses ?? [];
+  const split = declared > 0 ? ` (of ${formatDuration(declared)} split across ${uses.join(", ")})` : "";
+  return `general ${formatDuration(app.speedups_mins - app.day_speedups_mins)}${split} · ${dayType.toLowerCase()} ${formatDuration(app.day_speedups_mins)}`;
+}
+
 export function formatPoints(points: number): string {
   return points.toLocaleString("en-US");
 }

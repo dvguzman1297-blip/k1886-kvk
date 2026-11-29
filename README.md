@@ -70,9 +70,14 @@ and copy Discord messages. Roles are granted in the SQL Editor; there is no scre
 
 | Day | Speedups (entered in days) | Items                         |
 | --- | -------------------------- | ----------------------------- |
-| 1   | General + Construction     | Truegold, Tempered Truegold   |
+| 1   | General + Construction     | Truegold                      |
 | 2   | General + Research         | Truegold Dust                 |
 | 4   | General + Training         | none                          |
+
+Players tick what their general speedups are for (construction, research, training). The amount is split evenly
+between the ticked uses, and a day counts only its own type's share.
+
+Tempered Truegold is hidden until the kingdom unlocks it.
 
 Gold, gear, pet and hero items are not collected. To change the mapping, edit **both**
 `lib/dayResources.ts` and `guard_application()` in the SQL.
@@ -131,7 +136,7 @@ The logo is `public/logo.png`, with `app/icon.png` and `app/apple-icon.png` as b
 ## Scoring
 
 - The daily guide and point table come from `lib/scoring.ts`; ranking uses `lib/calculator.ts`.
-- Day 1 ranks construction and general speedups, Truegold and Tempered Truegold. Day 2 ranks research and general speedups and Truegold Dust.
+- Day 1 ranks construction and general speedups and Truegold. Day 2 ranks research and general speedups and Truegold Dust.
 - Day 4 ranks training and general speedups (the kingdom's rule). Speedups earn no event points that day.
 
 ## Discord

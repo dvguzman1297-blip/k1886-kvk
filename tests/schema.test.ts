@@ -112,6 +112,25 @@ describe("parity with TypeScript", () => {
     );
   });
 
+  it("stores the declared general speedups and their uses", async () => {
+    const read = async (slot: string) =>
+      (
+        await db.query(
+          `select general_speedups_mins::int as mins, general_speedups_uses as uses
+             from "kvk-1886".prep_applications where user_id = $1 and day_number = 1 and time_slot = $2`,
+          [ALICE, slot],
+        )
+      ).rows[0];
+    const uses = ["construction", "research", "training"];
+    await submit(ALICE, 1, "Chief Minister", ["12:00"], { speedups_mins: 10, general_speedups_mins: 30, general_speedups_uses: uses });
+    expect(await read("12:00")).toEqual({ mins: 30, uses });
+    await submit(ALICE, 1, "Chief Minister", ["12:30"], {});
+    expect(await read("12:30")).toEqual({ mins: 0, uses: [] });
+    await expect(submit(ALICE, 1, "Chief Minister", ["13:00"], { general_speedups_uses: ["gathering"] })).rejects.toThrow(
+      /prep_general_uses_check/,
+    );
+  });
+
   it("allows the same titles per day as lib/titles.ts", async () => {
     for (const day of DAYS) {
       for (const title of TITLES) {

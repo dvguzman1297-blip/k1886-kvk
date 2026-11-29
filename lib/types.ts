@@ -25,6 +25,9 @@ export interface PrepApplication extends Resources {
   requested_title: Title;
   /** Day-type share of speedups_mins (construction/research/training). */
   day_speedups_mins: number;
+  /** All general speedups declared, and what they are for. Absent or 0 on older rows. */
+  general_speedups_mins?: number;
+  general_speedups_uses?: string[];
   verification_image_url: string | null;
   calculated_prep_points: number;
   status: ApplicationStatus;

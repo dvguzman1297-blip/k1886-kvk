@@ -7,8 +7,15 @@ import { EMPTY_MANUAL, PlayerCard, manualDetails, type PlayerState } from "./pla
 import { SlotPicker } from "./slot-picker";
 import { ResourceIcon, type IconName } from "@/components/resource-icon";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { POINT_VALUES, RESOURCE_LABELS, calculatePrepPoints, formatPoints, type ResourceKey } from "@/lib/calculator";
-import { DAY_RESOURCES, daysToMinutes, resourcesForDay } from "@/lib/dayResources";
+import { POINT_VALUES, RESOURCE_LABELS, calculatePrepPoints, formatDuration, formatPoints, type ResourceKey } from "@/lib/calculator";
+import {
+  DAY_RESOURCES,
+  SPEEDUP_USES,
+  daysToMinutes,
+  generalShare,
+  resourcesForDay,
+  type SpeedupUse,
+} from "@/lib/dayResources";
 import { createClient } from "@/lib/supabase/client";
 import { VERIFICATION_BUCKET } from "@/lib/supabase/config";
 import { slotRanges } from "@/lib/timeRange";
@@ -67,6 +74,8 @@ export function ApplyForm({
   const [step, setStep] = useState<1 | 2>(1);
   const [general, setGeneral] = useState("");
   const [daySpeed, setDaySpeed] = useState("");
+  // About the player, not the day, so it survives switching days.
+  const [uses, setUses] = useState<SpeedupUse[]>([]);
   const [items, setItems] = useState<Partial<Record<ResourceKey, string>>>({});
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -80,9 +89,11 @@ export function ApplyForm({
   const config = DAY_RESOURCES[day]!;
   const daySpeedIcon = config.speedup.toLowerCase() as IconName;
 
+  const generalMins = daysToMinutes(general);
+  const countedGeneral = generalShare(day, generalMins, uses);
   const resources = useMemo(
-    () => resourcesForDay(day, { ...items, speedups_mins: daysToMinutes(general) + daysToMinutes(daySpeed) }),
-    [day, items, general, daySpeed],
+    () => resourcesForDay(day, { ...items, speedups_mins: countedGeneral + daysToMinutes(daySpeed) }),
+    [day, items, countedGeneral, daySpeed],
   );
   const points = calculatePrepPoints(resources);
 
@@ -94,6 +105,7 @@ export function ApplyForm({
     } else if (!player.found) {
       return "Enter your Player ID and wait for your name to appear.";
     }
+    if (generalMins > 0 && uses.length === 0) return "Tick what you will use your general speedups for.";
     if (file && (!IMAGE_TYPES[file.type] || file.size > MAX_IMAGE_BYTES)) {
       return "Screenshot must be a PNG, JPEG or WebP up to 5 MB.";
     }
@@ -144,6 +156,8 @@ export function ApplyForm({
           slots: [...slots],
           resources,
           daySpeedupsMins: daysToMinutes(daySpeed),
+          generalSpeedupsMins: generalMins,
+          generalSpeedupsUses: uses,
           imagePath,
         });
         if (!response.ok) {
@@ -314,7 +328,38 @@ export function ApplyForm({
 
               <Section title="Resources to spend" hint={day === 4 ? "Day 4 slots are ranked by these speedups. Decimals are fine for days." : `Only what scores on Day ${day}. Decimals are fine for days.`}>
                 <div className="divide-y divide-slate-800 rounded-xl border border-slate-800">
-                  {resourceRow("speedups_mins", "General speedups", speedupHint, "days", general, setGeneral, true)}
+                  <div>
+                    {resourceRow("speedups_mins", "General speedups", speedupHint, "days", general, setGeneral, true)}
+                    <fieldset className="px-3 pb-3">
+                      <legend className="mb-1.5 text-xs text-slate-400">What will you use general speedups for? Tick all that apply.</legend>
+                      <div className="grid grid-cols-3 gap-2">
+                        {SPEEDUP_USES.map((use) => (
+                          <label
+                            key={use}
+                            className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-700 px-1 text-xs font-medium text-slate-300 capitalize hover:border-slate-500 has-checked:border-emerald-400 has-checked:bg-emerald-950/50 has-checked:text-emerald-200 sm:text-sm"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={uses.includes(use)}
+                              onChange={(e) => {
+                                setUses((s) => (e.target.checked ? [...s, use] : s.filter((u) => u !== use)));
+                                setError(null);
+                              }}
+                              className="accent-emerald-400"
+                            />
+                            {use}
+                          </label>
+                        ))}
+                      </div>
+                      {generalMins > 0 && uses.length > 0 && (
+                        <p role="status" className="mt-2 text-xs text-slate-400">
+                          {countedGeneral > 0
+                            ? `Counted on Day ${day}: ${formatDuration(countedGeneral)} of ${formatDuration(generalMins)}${uses.length > 1 ? `, split ${uses.length} ways` : ""}.`
+                            : `Not counted on Day ${day}: ${config.speedup.toLowerCase()} is not ticked.`}
+                        </p>
+                      )}
+                    </fieldset>
+                  </div>
                   {resourceRow(daySpeedIcon, `${config.speedup} speedups`, speedupHint, "days", daySpeed, setDaySpeed, true)}
                   {config.items.map((key) =>
                     resourceRow(key, RESOURCE_LABELS[key].label, `${formatPoints(POINT_VALUES[key])} pts each`, "qty", items[key] ?? "", (v) =>

@@ -1,7 +1,7 @@
 "use client";
 
 import { PlayerBreakdown } from "@/components/player-breakdown";
-import { RESOURCE_LABELS, formatDuration, formatPoints, pointBreakdown } from "@/lib/calculator";
+import { RESOURCE_LABELS, formatPoints, pointBreakdown, speedupSummary } from "@/lib/calculator";
 import { DAY_RESOURCES } from "@/lib/dayResources";
 import { rankApplicants } from "@/lib/matching";
 import { tagText, tcText } from "@/lib/player";
@@ -25,7 +25,6 @@ export function PlayerPane({ day, applications, appointments, onClose }: Props) 
   const requested = slotRanges(applications.filter((a) => a.status !== "rejected").map((a) => a.time_slot));
   const items = pointBreakdown(best).filter((r) => r.key !== "speedups_mins");
   const dayType = DAY_RESOURCES[day]?.speedup;
-  const general = best.speedups_mins - best.day_speedups_mins;
 
   return (
     <PlayerBreakdown
@@ -49,7 +48,7 @@ export function PlayerPane({ day, applications, appointments, onClose }: Props) 
         <p>Has {items.map((r) => `${RESOURCE_LABELS[r.key].short} ${formatPoints(r.quantity)}`).join(" · ")}</p>
       )}
       <p>
-        Speedups: general {formatDuration(general)} · {dayType?.toLowerCase()} {formatDuration(best.day_speedups_mins)}
+        Speedups: {speedupSummary(best, dayType ?? "")}
       </p>
       <p>Requested time: {requested.length ? `${requested.join(", ")} UTC` : "none"}</p>
       {appointments.map((a) => (

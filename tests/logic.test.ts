@@ -3,7 +3,7 @@ import { calculatePrepPoints, durationToMinutes, sanitizeCount, summarizeItems, 
 import { planAssignments } from "@/lib/autoAssign";
 import { discordMessages, pingLine } from "@/lib/discord";
 import { changeMessages, diffSchedules } from "@/lib/scheduleChanges";
-import { daysToMinutes, resourcesForDay } from "@/lib/dayResources";
+import { daysToMinutes, generalShare, resourcesForDay } from "@/lib/dayResources";
 import { applyRange, slotRanges, toLocalTime, zoneName } from "@/lib/timeRange";
 import { applicantsForSlot, rankApplicants, requestForTitle, scheduleMetrics } from "@/lib/matching";
 import { TIME_SLOTS, adjacentSlots } from "@/lib/slots";
@@ -65,10 +65,21 @@ describe("titles and slots", () => {
 describe("day forms and availability", () => {
   it("keeps only what scores on the day", () => {
     const all = { speedups_mins: 10, truegold_count: 1, tempered_truegold_count: 1, truegold_dust_count: 1, mithril_count: 1 };
-    expect(calculatePrepPoints(resourcesForDay(1, all))).toBe(300 + 2000 + 30000);
+    expect(calculatePrepPoints(resourcesForDay(1, all))).toBe(300 + 2000); // Tempered Truegold is hidden
     expect(calculatePrepPoints(resourcesForDay(2, all))).toBe(300 + 1000);
     expect(calculatePrepPoints(resourcesForDay(4, all))).toBe(300);
     expect(calculatePrepPoints(resourcesForDay(3, all))).toBe(0);
+  });
+
+  it("splits general speedups between the ticked uses", () => {
+    const all = ["construction", "research", "training"];
+    for (const day of [1, 2, 4]) expect(generalShare(day, 3000, all)).toBe(1000);
+    expect(generalShare(2, 3000, ["research"])).toBe(3000);
+    expect(generalShare(1, 3000, ["research"])).toBe(0);
+    expect(generalShare(1, 101, ["construction", "training"])).toBe(50);
+    expect(generalShare(1, 3000, ["construction", "construction", "bogus"])).toBe(3000);
+    expect(generalShare(1, 3000, [])).toBe(0);
+    expect(generalShare(3, 3000, all)).toBe(0);
   });
 
   it("reads speedups typed in days", () => {

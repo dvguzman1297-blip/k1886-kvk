@@ -108,6 +108,17 @@ alter table "kvk-1886".prep_applications
 alter table "kvk-1886".prep_applications
   add constraint prep_day_speedups_check check (day_speedups_mins between 0 and speedups_mins);
 
+-- General speedups as declared; speedups_mins counts only this day's share of them.
+alter table "kvk-1886".prep_applications
+  add column if not exists general_speedups_mins bigint not null default 0,
+  add column if not exists general_speedups_uses text[] not null default '{}';
+alter table "kvk-1886".prep_applications
+  drop constraint if exists prep_general_speedups_check,
+  drop constraint if exists prep_general_uses_check;
+alter table "kvk-1886".prep_applications
+  add constraint prep_general_speedups_check check (general_speedups_mins between 0 and 1000000000),
+  add constraint prep_general_uses_check check (general_speedups_uses <@ array['construction', 'research', 'training']);
+
 create index if not exists prep_applications_day_slot_idx
   on "kvk-1886".prep_applications (day_number, time_slot);
 
@@ -212,8 +223,9 @@ begin
 
   if new.day_number <> 1 then
     new.truegold_count := 0;
-    new.tempered_truegold_count := 0;
   end if;
+  -- Hidden until the kingdom unlocks Tempered Truegold (mirrors lib/dayResources.ts).
+  new.tempered_truegold_count := 0;
   if new.day_number <> 2 then
     new.truegold_dust_count := 0;
   end if;
@@ -390,7 +402,7 @@ begin
     speedups_mins, truegold_count, truegold_dust_count, tempered_truegold_count,
     mithril_count, forgehammers_count, widgets_count, common_taming_marks,
     advanced_taming_marks, rare_hero_shards, epic_hero_shards, mythic_hero_shards,
-    roulette_spins, day_speedups_mins
+    roulette_spins, day_speedups_mins, general_speedups_mins, general_speedups_uses
   )
   select
     v_uid, p_day, s.slot, p_title, v_image,
@@ -407,7 +419,9 @@ begin
     coalesce((p_resources->>'epic_hero_shards')::bigint, 0),
     coalesce((p_resources->>'mythic_hero_shards')::bigint, 0),
     coalesce((p_resources->>'roulette_spins')::bigint, 0),
-    coalesce((p_resources->>'day_speedups_mins')::bigint, 0)
+    coalesce((p_resources->>'day_speedups_mins')::bigint, 0),
+    coalesce((p_resources->>'general_speedups_mins')::bigint, 0),
+    array(select jsonb_array_elements_text(p_resources->'general_speedups_uses'))
   from (select distinct unnest(p_slots) as slot) s
   on conflict on constraint prep_one_per_slot do nothing;
 

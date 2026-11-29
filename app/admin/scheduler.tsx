@@ -14,7 +14,7 @@ import { PlayerPane } from "./player-pane";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
-import { formatCompactPoints, formatDuration, formatPoints, summarizeItems } from "@/lib/calculator";
+import { formatCompactPoints, formatPoints, speedupSummary, summarizeItems } from "@/lib/calculator";
 import { DAY_RESOURCES } from "@/lib/dayResources";
 import { pingLine } from "@/lib/discord";
 import { tagText, tcText } from "@/lib/player";
@@ -133,11 +133,8 @@ export function Scheduler({ day, applications, appointments }: Props) {
           </span>
         </div>
         <p className="mt-1 text-xs text-slate-400">{summarizeItems(app, 6)}</p>
-        {app.speedups_mins > 0 && (
-          <p className="text-xs text-slate-500">
-            Speedups: general {formatDuration(app.speedups_mins - app.day_speedups_mins)} ·{" "}
-            {DAY_RESOURCES[day]?.speedup.toLowerCase()} {formatDuration(app.day_speedups_mins)}
-          </p>
+        {(app.speedups_mins > 0 || (app.general_speedups_mins ?? 0) > 0) && (
+          <p className="text-xs text-slate-500">Speedups: {speedupSummary(app, DAY_RESOURCES[day]?.speedup ?? "")}</p>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           {requests.map((r) => (

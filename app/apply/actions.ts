@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { sanitizeCount, type Resources } from "@/lib/calculator";
 import { announcingChanges } from "@/lib/announce";
-import { resourcesForDay } from "@/lib/dayResources";
+import { generalShare, resourcesForDay, speedupUses } from "@/lib/dayResources";
 import { startedSlots } from "@/lib/event";
 import { KINGDOM } from "@/lib/player";
 import { isPlayerId, lookupPlayer, type LookedUpPlayer, type LookupResult } from "@/lib/playerLookup";
@@ -29,8 +29,11 @@ export interface ApplicationInput {
   title: string;
   slots: string[];
   resources: Resources;
-  /** The part of speedups_mins that is the day's own type; the rest is general. */
+  /** Speedups of the day's own type. */
   daySpeedupsMins: number;
+  /** All general speedups, and what the player will use them for. */
+  generalSpeedupsMins: number;
+  generalSpeedupsUses: string[];
   /** Storage object path returned by the browser upload. */
   imagePath: string | null;
 }
@@ -72,6 +75,10 @@ export async function submitApplication(input: ApplicationInput): Promise<Submit
   if (!isPlayerId(input.playerId)) return fail("Enter your numeric Player ID.");
   if (!isDay(input.day) || !isTitleAllowed(input.day, input.title)) return fail("That title is not available on this day.");
   if (slots.length === 0 || !slots.every(isTimeSlot)) return fail("Select at least one valid time slot.");
+
+  const generalMins = sanitizeCount(input.generalSpeedupsMins);
+  const uses = speedupUses(input.generalSpeedupsUses);
+  if (generalMins > 0 && uses.length === 0) return fail("Tick what you will use your general speedups for.");
 
   const supabase = await createClient();
   const {
@@ -123,7 +130,12 @@ export async function submitApplication(input: ApplicationInput): Promise<Submit
     if (saved.error) return fail(saved.error.message);
   }
 
-  const resources = resourcesForDay(input.day, input.resources ?? {});
+  // The split is worked out here, so the browser never supplies the counted total.
+  const daySpeedups = sanitizeCount(input.daySpeedupsMins);
+  const resources = resourcesForDay(input.day, {
+    ...input.resources,
+    speedups_mins: daySpeedups + generalShare(input.day, generalMins, uses),
+  });
   const { written, error, setting, planError } = await announcingChanges(input.day, async () => {
     // Let a player change an automatically assigned application: release it, then re-plan below.
     // (Frozen days, locked slots and staff assignments are left alone.)
@@ -146,7 +158,12 @@ export async function submitApplication(input: ApplicationInput): Promise<Submit
       p_day: input.day,
       p_title: input.title,
       p_slots: slots,
-      p_resources: { ...resources, day_speedups_mins: Math.min(sanitizeCount(input.daySpeedupsMins), resources.speedups_mins) },
+      p_resources: {
+        ...resources,
+        day_speedups_mins: Math.min(daySpeedups, resources.speedups_mins),
+        general_speedups_mins: generalMins,
+        general_speedups_uses: generalMins > 0 ? uses : [],
+      },
       p_image: input.imagePath,
     });
     // Re-plan even after a failure, to restore anything released above.
