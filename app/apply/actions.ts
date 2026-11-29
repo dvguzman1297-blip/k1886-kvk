@@ -154,7 +154,7 @@ export async function submitApplication(input: ApplicationInput): Promise<Submit
   }
 
   const resources = resourcesForDay(input.day, { ...input.resources, speedups_mins: speedups.speedups_mins });
-  const { written, error, setting, planError } = await announcingChanges(input.day, async () => {
+  const { written, error } = await announcingChanges(input.day, async () => {
     // Let a player change an automatically assigned application: release it, then re-plan below.
     // (Frozen days, locked slots and staff assignments are left alone.)
     const setting = await admin.from("day_settings").select("auto_assign").eq("day_number", input.day).maybeSingle();
@@ -185,19 +185,10 @@ export async function submitApplication(input: ApplicationInput): Promise<Submit
       p_image: input.imagePath,
     });
     // Re-plan even after a failure, to restore anything released above.
-    return { written, error, setting, planError: await runAutoAssign(input.day) };
+    await runAutoAssign(input.day);
+    return { written, error };
   });
   if (error) return fail(publicError(error));
-
-  const mine = await admin
-    .from("appointments_schedule")
-    .select("time_slot, assigned_title")
-    .eq("user_id", user.id)
-    .eq("day_number", input.day)
-    .order("time_slot");
-  const assigned = (mine.data ?? [])
-    .map((a) => `${a.assigned_title} at ${a.time_slot} UTC${slots.includes(a.time_slot) ? "" : " (a later time than you chose, as yours were taken)"}`)
-    .join(", ");
 
   revalidatePath("/", "layout");
   const count = Number(written);
@@ -206,7 +197,6 @@ export async function submitApplication(input: ApplicationInput): Promise<Submit
     ok: true,
     message:
       `Submitted ${count} slot${count === 1 ? "" : "s"} for Day ${input.day}.` +
-      (assigned ? ` You currently have ${assigned}.` : planError || !setting.data?.auto_assign ? "" : " No slot is free at your times yet.") +
       (skipped > 0 ? ` ${skipped} left unchanged because they were already approved or rejected.` : ""),
   };
 }

@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { Fragment, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { submitApplication } from "./actions";
 import { EMPTY_MANUAL, PlayerCard, manualDetails, type PlayerState } from "./player-card";
 import { SlotPicker } from "./slot-picker";
 import { ResourceIcon, type IconName } from "@/components/resource-icon";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/form";
 import { POINT_VALUES, RESOURCE_GROUPS, RESOURCE_LABELS, formatDuration, formatPoints, type ResourceKey } from "@/lib/calculator";
 import {
@@ -293,10 +292,6 @@ export function ApplyForm({
             <p className="max-w-xs text-sm font-medium text-emerald-300">
               If you qualify for an appointment, you&apos;ll be notified in game.
             </p>
-            <p className="max-w-xs text-sm text-slate-400">
-              The timetable shows assigned times, which can change until finalised. To change your application, apply
-              again from this browser.
-            </p>
             <div className="mt-2 flex flex-wrap justify-center gap-2">
               <Button
                 variant="outline"
@@ -308,9 +303,6 @@ export function ApplyForm({
               >
                 New application
               </Button>
-              <Link href="/apply" className={buttonVariants({ variant: "outline" })} onClick={onClose}>
-                My applications
-              </Link>
               {onClose && <Button onClick={onClose}>Done</Button>}
             </div>
           </div>

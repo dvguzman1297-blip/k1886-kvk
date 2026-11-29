@@ -4,6 +4,8 @@ import { DAY_CONFIG, type Day } from "@/lib/titles";
 import { cn } from "@/lib/utils";
 
 export function DayTabs({ basePath, active }: { basePath: string; active: Day }) {
+  if (OPEN_DAYS.length < 2) return null;
+
   return (
     <nav aria-label="Prep day" className="grid grid-flow-col auto-cols-fr gap-1.5 sm:flex sm:gap-2">
       {OPEN_DAYS.map((day) => (

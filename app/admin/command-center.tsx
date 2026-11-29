@@ -11,6 +11,8 @@ import { titlesForDay, type Day } from "@/lib/titles";
 import type { ApplicationWithProfile, Appointment } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+const card = "rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 text-left";
+
 export const TABS = ["Schedule", "Players", "Tools"] as const;
 export type Tab = (typeof TABS)[number];
 
@@ -46,21 +48,33 @@ export function CommandCenter({
 
   return (
     <div className="space-y-4">
-      <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-400">
-        <span>
-          <strong className="text-slate-100 tabular-nums">
-            {appointments.length}/{total}
-          </strong>{" "}
-          windows filled
-        </span>
-        <span>
-          <strong className={cn("tabular-nums", waiting.size ? "text-amber-300" : "text-slate-100")}>{waiting.size}</strong> waiting
-        </span>
-        <button type="button" className="flex cursor-pointer items-center gap-2 hover:text-slate-200" onClick={() => setTab("Tools")}>
-          <span className={autoAssign ? "dot-green" : "dot-amber"} aria-hidden />
-          Automatic assignment {autoAssign ? "on" : "frozen"}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className={card}>
+          <p className="text-xs text-slate-400">Windows filled</p>
+          <p className="text-2xl font-bold text-slate-100 tabular-nums">
+            {appointments.length}
+            <span className="text-base font-normal text-slate-500"> / {total}</span>
+          </p>
+          <div aria-hidden className="mt-1 h-1.5 rounded-full bg-slate-800">
+            <div className="h-full rounded-full bg-emerald-500" style={{ width: `${total ? (appointments.length / total) * 100 : 0}%` }} />
+          </div>
+        </div>
+        <button type="button" className={cn(card, "cursor-pointer hover:border-slate-600")} onClick={() => setTab("Players")}>
+          <span className="block text-xs text-slate-400">Players waiting</span>
+          <span className={cn("block text-2xl font-bold tabular-nums", waiting.size ? "text-amber-300" : "text-slate-100")}>
+            {waiting.size}
+          </span>
+          <span className="block text-xs text-slate-500">of {players.size} who applied</span>
         </button>
-      </p>
+        <button type="button" className={cn(card, "col-span-2 cursor-pointer hover:border-slate-600 sm:col-span-1")} onClick={() => setTab("Tools")}>
+          <span className="block text-xs text-slate-400">Automatic assignment</span>
+          <span className="flex items-center gap-2 text-2xl font-bold text-slate-100">
+            <span className={autoAssign ? "dot-green" : "dot-amber"} aria-hidden />
+            {autoAssign ? "On" : "Frozen"}
+          </span>
+          <span className="block text-xs text-slate-500">Change in Tools</span>
+        </button>
+      </div>
 
       <div role="tablist" aria-label="Command Center sections" className="flex gap-1 border-b border-slate-800">
         {TABS.map((t) => (

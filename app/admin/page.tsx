@@ -8,6 +8,7 @@ import { getViewer } from "@/lib/auth";
 import { parseOpenDay } from "@/lib/focus";
 import { discordMessages, type PingLine } from "@/lib/discord";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { DAY_CONFIG } from "@/lib/titles";
 import { createClient } from "@/lib/supabase/server";
 import type { ApplicationWithProfile, Appointment } from "@/lib/types";
 
@@ -56,7 +57,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <AutoRefresh />
       <div className="flex flex-wrap items-baseline gap-x-3">
         <h1 className="text-xl font-bold sm:text-2xl">Command Center</h1>
-        <p className="text-sm text-slate-500">All times UTC</p>
+        <p className="text-sm text-slate-500">
+          Day {day} · {DAY_CONFIG[day].focus} · all times UTC
+        </p>
       </div>
       <DayTabs basePath="/admin" active={day} />
       <CommandCenter
