@@ -30,6 +30,11 @@ Next.js 16 (App Router) · TypeScript · Supabase · Tailwind CSS 4 with shadcn-
 Only Day 4 can be applied for, scheduled or managed, and Gear and Charm materials are hidden. To reopen
 everything, edit `lib/focus.ts`.
 
+## Temporary: applications closed
+
+Players cannot apply; only staff create appointments, with **Create appointment** in the Command Center. To reopen,
+set `PUBLIC_APPLICATIONS` in `lib/focus.ts` to `true`. The database itself still accepts applications.
+
 ## Pages
 
 | Path        | Who            | Purpose                                                        |
@@ -74,6 +79,10 @@ The game has no connection for outside tools: the King still makes each appointm
 In the Command Center they see every applicant ranked per window, open a player's details and screenshot,
 assign, replace, move, lock, unlock, remove, reject and restore, freeze or re-run automatic assignment,
 and copy Discord messages. Roles are granted in the SQL Editor; there is no screen for it.
+
+**Create appointment** seats anyone in Kingdom 1886 by Player ID, even someone who has not applied. It is a staff
+assignment, so it never moves automatically. The player gets a request with no resources: to remove them
+completely, use **Delete application** in the Players tab.
 
 ## What each day scores
 

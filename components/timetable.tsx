@@ -16,7 +16,7 @@ import {
   summarizeItems,
 } from "@/lib/calculator";
 import { DAY_RESOURCES, troopLabel } from "@/lib/dayResources";
-import { OPEN_DAYS, isShownItem, parseOpenDay } from "@/lib/focus";
+import { OPEN_DAYS, PUBLIC_APPLICATIONS, isShownItem, parseOpenDay } from "@/lib/focus";
 import { currentSlot } from "@/lib/event";
 import { rankScore, scheduleMetrics } from "@/lib/matching";
 import { tagText, tcText } from "@/lib/player";
@@ -139,9 +139,11 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
             />
           </dl>
         )}
-        <div className="lg:w-72 lg:[&>button]:h-full">
-          <ApplyDialog day={day} applicant={applicant} />
-        </div>
+        {PUBLIC_APPLICATIONS && (
+          <div className="lg:w-72 lg:[&>button]:h-full">
+            <ApplyDialog day={day} applicant={applicant} />
+          </div>
+        )}
       </div>
 
       {titles.length === 0 ? (

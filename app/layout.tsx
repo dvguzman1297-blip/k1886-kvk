@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { signOut } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
 import { getViewer } from "@/lib/auth";
+import { PUBLIC_APPLICATIONS } from "@/lib/focus";
 import { tagText } from "@/lib/player";
 import "./globals.css";
 
@@ -20,7 +21,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     { href: "/", label: "Event Guide" },
     { href: "/schedule", label: "Timetable" },
     { href: "/points", label: "Point System" },
-    { href: "/apply", label: "Apply" },
+    ...(PUBLIC_APPLICATIONS ? [{ href: "/apply", label: "Apply" }] : []),
     ...(isManager ? [{ href: "/admin", label: "Command Center" }] : []),
     ...(isAdmin
       ? [

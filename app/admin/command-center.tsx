@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AutoPanel } from "./auto-panel";
+import { CreateAppointment } from "./create-appointment";
 import { DiscordPanel } from "./discord-panel";
 import { Roster } from "./roster";
 import { Scheduler } from "./scheduler";
@@ -48,6 +49,10 @@ export function CommandCenter({
 
   return (
     <div className="space-y-4">
+      <div className="flex justify-end">
+        <CreateAppointment key={day} day={day} applications={applications} appointments={appointments} slot={slot} onCreated={setSlot} />
+      </div>
+
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className={card}>
           <p className="text-xs text-slate-400">Windows filled</p>

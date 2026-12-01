@@ -31,7 +31,16 @@ const TYPING_PAUSE_MS = 900;
 /** Shorter IDs are only looked up on Enter, so half-typed ones are not sent. */
 const MIN_AUTO_LENGTH = 6;
 
-export function PlayerCard({ value, onChange }: { value: PlayerState; onChange: (next: PlayerState) => void }) {
+export function PlayerCard({
+  value,
+  onChange,
+  confirmLabel = "Is this you?",
+}: {
+  value: PlayerState;
+  onChange: (next: PlayerState) => void;
+  /** Badge beside the player the lookup found. */
+  confirmLabel?: string;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const { playerId, found, manual } = value;
@@ -119,7 +128,7 @@ export function PlayerCard({ value, onChange }: { value: PlayerState; onChange: 
             {[tagText(found.allianceTag), tcText({ tc_level: found.tcLevel, tc_label: found.tcLabel })].filter(Boolean).join(" · ")}
           </span>
           <Badge tone="green" className="ml-auto">
-            Is this you?
+            {confirmLabel}
           </Badge>
         </div>
       )}

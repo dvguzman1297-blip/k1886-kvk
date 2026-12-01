@@ -6,6 +6,12 @@
 import type { ResourceKey } from "@/lib/calculator";
 import type { Day } from "@/lib/titles";
 
+/**
+ * Temporary: players cannot apply; only staff create appointments, in the Command Center.
+ * Set to true to bring back the Apply page, buttons and action.
+ */
+export const PUBLIC_APPLICATIONS: boolean = false;
+
 export const OPEN_DAYS: readonly Day[] = [4];
 
 export const HIDDEN_ITEMS: readonly ResourceKey[] = ["mithril_count", "forgehammers_count", "charm_guides_count", "charm_designs_count"];

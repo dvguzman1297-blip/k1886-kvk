@@ -6,12 +6,16 @@ import { logAction } from "@/lib/audit";
 import { getViewer } from "@/lib/auth";
 import { discordMessages } from "@/lib/discord";
 import { postToDiscord } from "@/lib/discordWebhook";
+import { isOpenDay } from "@/lib/focus";
+import { KINGDOM } from "@/lib/player";
+import { isPlayerId, lookupPlayer } from "@/lib/playerLookup";
 import { publicError } from "@/lib/publicError";
 import { runAutoAssign } from "@/lib/runAutoAssign";
 import { isTimeSlot } from "@/lib/slots";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { VERIFICATION_BUCKET } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-import { TITLES, type Title } from "@/lib/titles";
+import { TITLES, isTitleAllowed, type Title } from "@/lib/titles";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -57,6 +61,144 @@ export async function assignAppointment(
     if (!error) await runAutoAssign(day);
     return finish(error);
   });
+}
+
+export interface NewAppointment {
+  playerId: string;
+  /** Typed by staff; used only when the lookup service cannot be reached. */
+  manual: { inGameName: string; allianceTag: string; tcLevel: number } | null;
+  day: number;
+  slot: string;
+  title: Title;
+  replace: boolean;
+}
+
+/**
+ * Staff seat someone by Player ID, whether or not that person has applied. The player and a request
+ * with no resources are saved as needed, then assigned like any other application.
+ */
+export async function createAppointment(input: NewAppointment): Promise<ActionResult> {
+  const { playerId, day, slot, title } = input;
+  if (!isPlayerId(playerId)) return { ok: false, error: "Enter a numeric Player ID." };
+  if (!isOpenDay(day) || !isTimeSlot(slot) || !isTitleAllowed(day, title)) return { ok: false, error: "Invalid day, slot or title." };
+  const supabase = await managerClient();
+  if (!supabase) return DENIED;
+  // Players and their requests are written by the server: row-level security stops staff writing them.
+  const admin = createAdminClient();
+  if (!admin) return { ok: false, error: "SUPABASE_SERVICE_ROLE_KEY is not set." };
+
+  const player = await findOrCreatePlayer(admin, input);
+  if (!player.ok) return player;
+
+  return announcingChanges(day, async () => {
+    const existing = await admin
+      .from("prep_applications")
+      .select("id, status")
+      .eq("user_id", player.userId)
+      .eq("day_number", day)
+      .eq("time_slot", slot)
+      .eq("requested_title", title)
+      .maybeSingle();
+    if (existing.error) return finish(existing.error);
+
+    let applicationId: string;
+    if (existing.data) {
+      applicationId = existing.data.id;
+      if (existing.data.status === "rejected") {
+        const restored = await supabase.from("prep_applications").update({ status: "pending" }).eq("id", applicationId);
+        if (restored.error) return finish(restored.error);
+      }
+    } else {
+      const added = await admin
+        .from("prep_applications")
+        .insert({ user_id: player.userId, day_number: day, time_slot: slot, requested_title: title })
+        .select("id")
+        .single();
+      if (added.error) return finish(added.error);
+      applicationId = added.data.id;
+    }
+
+    // As the staff member, so the appointment and the audit log carry their name.
+    const { error } = await supabase.rpc("assign_appointment", {
+      p_application: applicationId,
+      p_slot: slot,
+      p_title: title,
+      p_replace: Boolean(input.replace),
+    });
+    if (error) {
+      // Leave nothing behind that automatic assignment could seat elsewhere.
+      if (!existing.data) await admin.from("prep_applications").delete().eq("id", applicationId);
+      else if (existing.data.status === "rejected") {
+        await supabase.from("prep_applications").update({ status: "rejected" }).eq("id", applicationId);
+      }
+    } else {
+      await runAutoAssign(day);
+    }
+    return finish(error);
+  });
+}
+
+/** The profile to seat for a Player ID, creating one for someone who has never applied. */
+async function findOrCreatePlayer(
+  admin: NonNullable<ReturnType<typeof createAdminClient>>,
+  { playerId, manual, day }: NewAppointment,
+): Promise<{ ok: true; userId: string } | { ok: false; error: string }> {
+  const fail = (error: string) => ({ ok: false as const, error });
+
+  const known = await admin.from("profiles").select("id, verified").eq("player_id", playerId).order("created_at", { ascending: false });
+  if (known.error) return fail(publicError(known.error));
+
+  // One Player ID can have several profiles (one per device): prefer the one already in this day.
+  let current = known.data[0];
+  if (known.data.length > 1) {
+    const applied = await admin
+      .from("prep_applications")
+      .select("user_id, status")
+      .eq("day_number", day)
+      .in("user_id", known.data.map((p) => p.id));
+    if (applied.error) return fail(publicError(applied.error));
+    const row = applied.data.find((a) => a.status === "approved") ?? applied.data[0];
+    current = known.data.find((p) => p.id === row?.user_id) ?? current;
+  }
+
+  // Player details come from the lookup whenever it answers.
+  const result = await lookupPlayer(playerId);
+  let details: { in_game_name: string; alliance_tag: string; tc_level: number; tc_label: string | null; verified: boolean } | null = null;
+  if (result.ok) {
+    const p = result.player;
+    if (p.kingdom !== KINGDOM) return fail(`That player is in Kingdom ${p.kingdom}, not Kingdom ${KINGDOM}.`);
+    details = { in_game_name: p.name, alliance_tag: p.allianceTag, tc_level: p.tcLevel, tc_label: p.tcLabel, verified: true };
+  } else if (result.reason === "not_found") {
+    return fail("Player not found. Check the Player ID.");
+  } else if (!current?.verified) {
+    const name = String(manual?.inGameName ?? "").trim();
+    const tag = String(manual?.allianceTag ?? "").trim();
+    const tc = Number(manual?.tcLevel);
+    if (!name || [...name].length > 40 || [...tag].length > 10 || !Number.isInteger(tc) || tc < 1 || tc > 200) {
+      return fail("The player lookup is unavailable. Enter the name and TC level by hand.");
+    }
+    details = { in_game_name: name, alliance_tag: tag, tc_level: tc, tc_label: null, verified: false };
+  }
+
+  if (current) {
+    if (details) {
+      const saved = await admin.from("profiles").update(details).eq("id", current.id);
+      if (saved.error) return fail(publicError(saved.error));
+    }
+    return { ok: true, userId: current.id };
+  }
+  if (!details) return fail("The player lookup is unavailable. Try again.");
+
+  // A profile needs an auth user. This one has no password and an address that cannot receive mail.
+  const created = await admin.auth.admin.createUser({ email: `added-${crypto.randomUUID()}@players.invalid`, email_confirm: true });
+  if (created.error) return fail(publicError(created.error));
+  const userId = created.data.user.id;
+  const saved = await admin.from("profiles").insert({ id: userId, player_id: playerId, ...details });
+  if (saved.error) {
+    await admin.auth.admin.deleteUser(userId);
+    return fail(publicError(saved.error));
+  }
+  return { ok: true, userId };
 }
 
 export async function removeAppointment(appointmentId: string, day: number): Promise<ActionResult> {
