@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { createAppointment } from "./actions";
 import { SHORT, useStaffActions } from "./shared";
@@ -31,9 +32,10 @@ export function CreateAppointment({
   const titles = titlesForDay(day);
   const dialog = useRef<HTMLDialogElement>(null);
   const [player, setPlayer] = useState<PlayerState>(NOBODY);
-  const [slot, setSlot] = useState(selectedSlot);
+  const [slots, setSlots] = useState<Set<string>>(() => new Set([selectedSlot]));
   const [chosenTitle, setTitle] = useState<Title>(titles[0]!);
   const [success, setSuccess] = useState<string | null>(null);
+  const router = useRouter();
   const fields = useApplicationFields(day);
   const { error, setError, pending, run } = useStaffActions();
   const title = titles.includes(chosenTitle) ? chosenTitle : titles[0]!;
@@ -41,20 +43,22 @@ export function CreateAppointment({
   const nameOf = (appointment: Appointment) =>
     applications.find((a) => a.id === appointment.application_id)?.profiles.in_game_name ?? "another player";
   const holderAt = (time: string, t: Title) => appointments.find((a) => a.time_slot === time && a.assigned_title === t);
-  const current = holderAt(slot, title);
+  const chosen = TIME_SLOTS.filter((time) => slots.has(time));
+  const replaced = chosen.flatMap((time) => holderAt(time, title) ?? []);
+  const locked = replaced.filter((a) => a.is_locked);
   // The same person may have applied from more than one device.
   const theirs = new Set(applications.filter((a) => a.profiles.player_id === player.playerId).map((a) => a.user_id));
   const held = appointments.filter((a) => theirs.has(a.user_id));
-  const here = held.find((a) => a.time_slot === slot);
+  const clashes = held.filter((a) => slots.has(a.time_slot));
 
   const name = player.found?.name ?? player.manual?.inGameName.trim() ?? "";
   const ready = Boolean(player.found) || (Boolean(name) && Number(player.manual?.tcLevel) >= 1);
-  const blocked = Boolean(here) || Boolean(current?.is_locked);
+  const blocked = chosen.length === 0 || clashes.length > 0 || locked.length > 0;
 
   function open() {
     setPlayer(NOBODY);
     fields.reset();
-    setSlot(selectedSlot);
+    setSlots(new Set([selectedSlot]));
     setSuccess(null);
     setError(null);
     dialog.current?.showModal();
@@ -74,16 +78,21 @@ export function CreateAppointment({
     if (!ready || blocked || pending) return;
     const missing = fields.missing();
     if (missing) return setError(missing);
-    if (current && !window.confirm(`Replace ${nameOf(current)} with ${name} as ${title} at ${slot} UTC?`)) return;
+    if (
+      replaced.length &&
+      !window.confirm(`Replace ${replaced.map((a) => `${nameOf(a)} (${a.time_slot})`).join(", ")} with ${name} as ${title}?`)
+    ) {
+      return;
+    }
     setSuccess(null);
     run(async () => {
       const result = await createAppointment({
         playerId: player.playerId,
         manual: manualDetails(player),
         day,
-        slot,
+        slots: chosen,
         title,
-        replace: Boolean(current),
+        replace: replaced.length > 0,
         details: {
           resources: fields.resources,
           ownSpeedupsMins: fields.ownMins,
@@ -95,10 +104,13 @@ export function CreateAppointment({
         },
       });
       if (result.ok) {
-        setSuccess(`${name} is now ${title} at ${slot} UTC.`);
+        // Done: close the popup and reload the page's data so the new appointment shows.
+        dialog.current?.close();
         setPlayer(NOBODY);
         fields.reset();
-        onCreated(slot);
+        setSuccess(null);
+        onCreated(chosen[0]!);
+        router.refresh();
       }
       return result;
     });
@@ -164,13 +176,11 @@ export function CreateAppointment({
           <div className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain p-4 sm:px-6 [scrollbar-color:#334155_transparent] [scrollbar-width:thin]">
             <ApplicationFields form={fields} onChange={() => setError(null)} />
 
-            <Section title="Time" hint="Windows already held by this title show the player's name.">
+            <Section title="Time" hint="Pick one or more windows. Blue ones are held by this title and show the player's name.">
               <SlotPicker
-                single
-                selected={new Set([slot])}
+                selected={slots}
                 onChange={(next) => {
-                  const [picked] = next;
-                  if (picked) setSlot(picked);
+                  setSlots(next);
                   setError(null);
                 }}
                 taken={Object.fromEntries(
@@ -186,12 +196,14 @@ export function CreateAppointment({
           <div className="shrink-0 space-y-3 border-t border-slate-800 bg-slate-900 p-4 sm:px-6">
             <div className="space-y-1 text-sm text-amber-300 empty:hidden">
               {held.length > 0 && <p>This player already has {held.map((a) => `${SHORT[a.assigned_title]} ${a.time_slot}`).join(", ")}.</p>}
-              {here ? (
-                <p>One title per player per time. Choose another time.</p>
-              ) : current?.is_locked ? (
-                <p>{nameOf(current)} is locked into this time. Unlock it first.</p>
+              {clashes.length > 0 ? (
+                <p>One title per player per time. Deselect {clashes.map((a) => a.time_slot).join(", ")}.</p>
+              ) : locked.length > 0 ? (
+                <p>{locked.map((a) => `${nameOf(a)} (${a.time_slot})`).join(", ")} locked. Unlock first, or deselect.</p>
               ) : (
-                current && <p>{nameOf(current)} holds this time and will be replaced.</p>
+                replaced.length > 0 && (
+                  <p>{replaced.map((a) => `${nameOf(a)} (${a.time_slot})`).join(", ")} will be replaced.</p>
+                )
               )}
             </div>
 
@@ -211,7 +223,7 @@ export function CreateAppointment({
                 Cancel
               </Button>
               <Button type="submit" disabled={pending || !ready || blocked}>
-                {pending ? "Saving…" : "Create appointment"}
+                {pending ? "Saving…" : chosen.length > 1 ? `Create ${chosen.length} appointments` : "Create appointment"}
               </Button>
             </div>
           </div>

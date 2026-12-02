@@ -98,7 +98,7 @@ export function Roster({
                 {[tagText(app.profiles.alliance_tag).trim(), tcText(app.profiles), troopLabel(app)].filter(Boolean).join(" · ")}
               </span>
             </div>
-            <span className="flex flex-wrap gap-1.5">
+            <span className="flex flex-wrap gap-1.5 lg:w-56 lg:justify-end">
               {placed.map((p) => (
                 <Badge key={p.id} tone="green">
                   {SHORT[p.assigned_title]} {p.time_slot}
@@ -112,13 +112,16 @@ export function Roster({
                 </Badge>
               ))}
             </span>
-            <span className="w-28 text-right font-semibold text-emerald-300 tabular-nums">{formatPoints(rankScore(app))}</span>
-            <span className="flex w-full flex-wrap justify-end gap-2 sm:w-80">
+            {/* Fixed width, so scores line up whether or not there is a screenshot. */}
+            <span className="flex lg:w-36 lg:justify-end">
               {screenshot && (
                 <Button size="sm" variant="ghost" onClick={() => openScreenshot(screenshot)}>
-                  Screenshot
+                  Show Screenshot
                 </Button>
               )}
+            </span>
+            <span className="w-24 text-right font-semibold text-emerald-300 tabular-nums">{formatPoints(rankScore(app))}</span>
+            <span className="flex w-full flex-wrap justify-end gap-2 lg:w-auto lg:shrink-0 lg:flex-nowrap">
               {app.profiles.player_id && <CopyButton label="Copy ID" text={app.profiles.player_id} />}
               <Button size="sm" variant="outline" onClick={() => onShowSlot(placed[0]?.time_slot ?? firstTime)}>
                 Go to time

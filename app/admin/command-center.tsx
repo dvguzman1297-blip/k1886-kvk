@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AutoPanel } from "./auto-panel";
 import { CreateAppointment } from "./create-appointment";
 import { DiscordPanel } from "./discord-panel";
+import { Requests } from "./requests";
 import { Roster } from "./roster";
 import { Scheduler } from "./scheduler";
 import { applicantsForSlot } from "@/lib/matching";
@@ -14,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 const card = "rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 text-left";
 
-export const TABS = ["Schedule", "Players", "Tools"] as const;
+export const TABS = ["Schedule", "Requests", "Players", "Tools"] as const;
 export type Tab = (typeof TABS)[number];
 
 export function CommandCenter({
@@ -97,6 +98,7 @@ export function CommandCenter({
             )}
           >
             {t}
+            {t === "Requests" && <span className="ml-1.5 text-xs text-slate-500">{applications.length}</span>}
             {t === "Players" && <span className="ml-1.5 text-xs text-slate-500">{players.size}</span>}
           </button>
         ))}
@@ -105,6 +107,9 @@ export function CommandCenter({
       {/* Panels stay mounted, so switching tabs keeps filters and open lists. */}
       <div role="tabpanel" id="panel-Schedule" aria-labelledby="tab-Schedule" hidden={tab !== "Schedule"}>
         <Scheduler key={day} day={day} applications={applications} appointments={appointments} slot={slot} onSlot={setSlot} />
+      </div>
+      <div role="tabpanel" id="panel-Requests" aria-labelledby="tab-Requests" hidden={tab !== "Requests"}>
+        <Requests key={day} day={day} applications={applications} appointments={appointments} />
       </div>
       <div role="tabpanel" id="panel-Players" aria-labelledby="tab-Players" hidden={tab !== "Players"}>
         <Roster

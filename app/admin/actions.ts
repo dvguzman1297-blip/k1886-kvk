@@ -69,22 +69,25 @@ export interface NewAppointment {
   /** Typed by staff; used only when the lookup service cannot be reached. */
   manual: { inGameName: string; allianceTag: string; tcLevel: number } | null;
   day: number;
-  slot: string;
+  /** One appointment is made per window. */
+  slots: string[];
   title: Title;
+  /** Replace whoever holds a chosen window (locked ones are never replaced). */
   replace: boolean;
   /** What the public application form asks for; omitted, the request has no resources. */
   details?: AppointmentDetails;
 }
 
-
 /**
  * Staff seat someone by Player ID, whether or not that person has applied. The player and a request
- * with no resources are saved as needed, then assigned like any other application.
+ * with no resources are saved as needed, then assigned like any other application, once per window.
  */
 export async function createAppointment(input: NewAppointment): Promise<ActionResult> {
-  const { playerId, day, slot, title } = input;
+  const { playerId, day, title } = input;
+  const slots = [...new Set(Array.isArray(input.slots) ? input.slots : [])];
   if (!isPlayerId(playerId)) return { ok: false, error: "Enter a numeric Player ID." };
-  if (!isOpenDay(day) || !isTimeSlot(slot) || !isTitleAllowed(day, title)) return { ok: false, error: "Invalid day, slot or title." };
+  if (!isOpenDay(day) || !isTitleAllowed(day, title)) return { ok: false, error: "Invalid day or title." };
+  if (slots.length === 0 || !slots.every(isTimeSlot)) return { ok: false, error: "Select at least one valid time." };
   const columns = applicationColumns(day, input.details);
   if (!columns.ok) return columns;
   const supabase = await managerClient();
@@ -96,11 +99,14 @@ export async function createAppointment(input: NewAppointment): Promise<ActionRe
   const player = await findOrCreatePlayer(admin, input);
   if (!player.ok) return player;
 
-  return announcingChanges(day, async () => {
+  const { userId } = player;
+  const columnValues = columns.columns;
+  /** Seats the player in one window. */
+  const seat = async (slot: string): Promise<ActionResult> => {
     const existing = await admin
       .from("prep_applications")
       .select("id, status")
-      .eq("user_id", player.userId)
+      .eq("user_id", userId)
       .eq("day_number", day)
       .eq("time_slot", slot)
       .eq("requested_title", title)
@@ -115,13 +121,19 @@ export async function createAppointment(input: NewAppointment): Promise<ActionRe
         if (restored.error) return finish(restored.error);
       }
       if (input.details) {
-        const updated = await admin.from("prep_applications").update(columns.columns).eq("id", applicationId);
+        const updated = await admin.from("prep_applications").update(columnValues).eq("id", applicationId);
         if (updated.error) return finish(updated.error);
       }
     } else {
       const added = await admin
         .from("prep_applications")
-        .insert({ user_id: player.userId, day_number: day, time_slot: slot, requested_title: title, ...columns.columns })
+        .insert({
+          user_id: userId,
+          day_number: day,
+          time_slot: slot,
+          requested_title: title,
+          ...(columnValues),
+        })
         .select("id")
         .single();
       if (added.error) return finish(added.error);
@@ -141,10 +153,23 @@ export async function createAppointment(input: NewAppointment): Promise<ActionRe
       else if (existing.data.status === "rejected") {
         await supabase.from("prep_applications").update({ status: "rejected" }).eq("id", applicationId);
       }
-    } else {
-      await runAutoAssign(day);
     }
     return finish(error);
+  };
+
+  return announcingChanges(day, async () => {
+    const done: string[] = [];
+    for (const slot of slots) {
+      const result = await seat(slot);
+      if (!result.ok) {
+        await runAutoAssign(day);
+        const saved = done.length ? ` ${done.join(", ")} UTC ${done.length === 1 ? "was" : "were"} saved.` : "";
+        return { ok: false, error: `${slot} UTC: ${result.error}${saved}` };
+      }
+      done.push(slot);
+    }
+    await runAutoAssign(day);
+    return { ok: true };
   });
 }
 
@@ -247,6 +272,40 @@ export async function setApplicationStatus(
     const { data, error } = await supabase.from("prep_applications").update({ status }).in("id", applicationIds).select("id");
     if (!error) await runAutoAssign(day);
     return finish(error, data?.length);
+  });
+}
+
+/**
+ * Deletes individual requested times (and any appointment made from them). Cannot be undone.
+ * Locked appointments are refused: unlock them first.
+ */
+export async function deleteRequests(applicationIds: string[], day: number): Promise<ActionResult> {
+  const ids = [...new Set(Array.isArray(applicationIds) ? applicationIds : [])].filter((id) => typeof id === "string");
+  if (ids.length === 0 || ids.length > 500) return { ok: false, error: "Select between 1 and 500 requests." };
+  if (!isOpenDay(day)) return { ok: false, error: "Invalid day." };
+  const supabase = await managerClient();
+  if (!supabase) return DENIED;
+  // Players' rows are written by the server: row-level security stops staff deleting them directly.
+  const admin = createAdminClient();
+  if (!admin) return { ok: false, error: "SUPABASE_SERVICE_ROLE_KEY is not set." };
+
+  return announcingChanges(day, async () => {
+    const locked = await supabase
+      .from("appointments_schedule")
+      .select("time_slot")
+      .in("application_id", ids)
+      .eq("is_locked", true);
+    if (locked.error) return finish(locked.error);
+    if (locked.data.length) {
+      return finish({ message: `Appointment at ${locked.data.map((a) => a.time_slot).join(", ")} UTC is locked. Unlock it first.` });
+    }
+
+    const { data, error } = await admin.from("prep_applications").delete().in("id", ids).eq("day_number", day).select("id");
+    if (error) return finish(error);
+    if (data.length) await logAction("Deleted requested times", `Day ${day} · ${data.length} request(s)`);
+    // Seats whoever was waiting for the freed windows.
+    await runAutoAssign(day);
+    return finish(null, data.length);
   });
 }
 
