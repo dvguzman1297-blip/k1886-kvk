@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { announcingChanges } from "@/lib/announce";
+import { applicationColumns, type AppointmentDetails } from "@/lib/appointmentDetails";
 import { logAction } from "@/lib/audit";
 import { getViewer } from "@/lib/auth";
 import { discordMessages } from "@/lib/discord";
@@ -71,7 +72,10 @@ export interface NewAppointment {
   slot: string;
   title: Title;
   replace: boolean;
+  /** What the public application form asks for; omitted, the request has no resources. */
+  details?: AppointmentDetails;
 }
+
 
 /**
  * Staff seat someone by Player ID, whether or not that person has applied. The player and a request
@@ -81,6 +85,8 @@ export async function createAppointment(input: NewAppointment): Promise<ActionRe
   const { playerId, day, slot, title } = input;
   if (!isPlayerId(playerId)) return { ok: false, error: "Enter a numeric Player ID." };
   if (!isOpenDay(day) || !isTimeSlot(slot) || !isTitleAllowed(day, title)) return { ok: false, error: "Invalid day, slot or title." };
+  const columns = applicationColumns(day, input.details);
+  if (!columns.ok) return columns;
   const supabase = await managerClient();
   if (!supabase) return DENIED;
   // Players and their requests are written by the server: row-level security stops staff writing them.
@@ -108,10 +114,14 @@ export async function createAppointment(input: NewAppointment): Promise<ActionRe
         const restored = await supabase.from("prep_applications").update({ status: "pending" }).eq("id", applicationId);
         if (restored.error) return finish(restored.error);
       }
+      if (input.details) {
+        const updated = await admin.from("prep_applications").update(columns.columns).eq("id", applicationId);
+        if (updated.error) return finish(updated.error);
+      }
     } else {
       const added = await admin
         .from("prep_applications")
-        .insert({ user_id: player.userId, day_number: day, time_slot: slot, requested_title: title })
+        .insert({ user_id: player.userId, day_number: day, time_slot: slot, requested_title: title, ...columns.columns })
         .select("id")
         .single();
       if (added.error) return finish(added.error);

@@ -3,9 +3,10 @@
 import { useRef, useState, type FormEvent } from "react";
 import { createAppointment } from "./actions";
 import { SHORT, useStaffActions } from "./shared";
+import { ApplicationFields, Choice, Section, useApplicationFields } from "@/app/apply/application-fields";
 import { PlayerCard, manualDetails, type PlayerState } from "@/app/apply/player-card";
 import { Button } from "@/components/ui/button";
-import { Field, Select } from "@/components/ui/form";
+import { SlotPicker } from "@/app/apply/slot-picker";
 import { TIME_SLOTS } from "@/lib/slots";
 import { titlesForDay, type Day, type Title } from "@/lib/titles";
 import type { ApplicationWithProfile, Appointment } from "@/lib/types";
@@ -33,6 +34,7 @@ export function CreateAppointment({
   const [slot, setSlot] = useState(selectedSlot);
   const [chosenTitle, setTitle] = useState<Title>(titles[0]!);
   const [success, setSuccess] = useState<string | null>(null);
+  const fields = useApplicationFields(day);
   const { error, setError, pending, run } = useStaffActions();
   const title = titles.includes(chosenTitle) ? chosenTitle : titles[0]!;
 
@@ -51,15 +53,27 @@ export function CreateAppointment({
 
   function open() {
     setPlayer(NOBODY);
+    fields.reset();
     setSlot(selectedSlot);
     setSuccess(null);
     setError(null);
     dialog.current?.showModal();
   }
 
+  /** Closes the popup and drops anything typed; nothing is saved. */
+  function cancel() {
+    dialog.current?.close();
+    setPlayer(NOBODY);
+    fields.reset();
+    setSuccess(null);
+    setError(null);
+  }
+
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     if (!ready || blocked || pending) return;
+    const missing = fields.missing();
+    if (missing) return setError(missing);
     if (current && !window.confirm(`Replace ${nameOf(current)} with ${name} as ${title} at ${slot} UTC?`)) return;
     setSuccess(null);
     run(async () => {
@@ -70,10 +84,20 @@ export function CreateAppointment({
         slot,
         title,
         replace: Boolean(current),
+        details: {
+          resources: fields.resources,
+          ownSpeedupsMins: fields.ownMins,
+          researchOnDayOne: fields.researchOnDayOne,
+          generalSpeedupsMins: fields.generalMins,
+          generalSpeedupsUses: fields.uses,
+          troopLevel: fields.troopLevel,
+          troopMode: fields.troopMode,
+        },
       });
       if (result.ok) {
         setSuccess(`${name} is now ${title} at ${slot} UTC.`);
         setPlayer(NOBODY);
+        fields.reset();
         onCreated(slot);
       }
       return result;
@@ -89,91 +113,107 @@ export function CreateAppointment({
       <dialog
         ref={dialog}
         aria-label="Create appointment"
-        className="m-auto max-h-[92dvh] w-[calc(100%-1rem)] max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-200 shadow-2xl backdrop:bg-slate-950/80 backdrop:backdrop-blur-sm"
+        className="m-auto max-h-[92dvh] w-[calc(100%-1rem)] max-w-2xl overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-200 shadow-2xl backdrop:bg-slate-950/80 backdrop:backdrop-blur-sm open:flex open:flex-col"
       >
-        <form onSubmit={onSubmit} noValidate className="space-y-4 p-4 sm:p-6">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-50">Create appointment</h2>
-            <p className="text-sm text-slate-400">Day {day} · for any player, whether or not they applied</p>
-          </div>
-
-          <PlayerCard
-            value={player}
-            confirmLabel="Found"
-            onChange={(next) => {
-              setPlayer(next);
-              setError(null);
-              if (next.playerId) setSuccess(null);
-            }}
-          />
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Time (UTC)">
-              <Select
-                value={slot}
-                onChange={(e) => {
-                  setSlot(e.target.value);
-                  setError(null);
-                }}
+        <form onSubmit={onSubmit} noValidate className="flex max-h-[92dvh] min-h-0 flex-1 flex-col">
+          {/* Stays in view while the rest scrolls. */}
+          <div className="shrink-0 space-y-4 border-b border-slate-800 bg-slate-900 p-4 sm:px-6">
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-lg font-semibold text-slate-50">Create appointment</h2>
+                <p className="text-sm text-slate-400">Day {day} · for any player, whether or not they applied</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={cancel}
+                className="-mt-1 -mr-2 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-400"
               >
-                {TIME_SLOTS.map((time) => {
-                  const holder = holderAt(time, title);
-                  return (
-                    <option key={time} value={time}>
-                      {time} · {holder ? nameOf(holder) : "Open"}
-                    </option>
-                  );
-                })}
-              </Select>
-            </Field>
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </div>
+
+            <PlayerCard
+              value={player}
+              confirmLabel="Found"
+              onChange={(next) => {
+                setPlayer(next);
+                setError(null);
+                if (next.playerId) setSuccess(null);
+              }}
+            />
+
             {titles.length > 1 && (
-              <Field label="Title">
-                <Select
+              <Section title="Appointment">
+                <Choice
+                  legend="Title"
+                  name="title"
                   value={title}
-                  onChange={(e) => {
-                    setTitle(e.target.value as Title);
+                  options={titles.map((t) => ({ value: t, label: t }))}
+                  onChange={(v) => {
+                    setTitle(v as Title);
                     setError(null);
                   }}
-                >
-                  {titles.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
+                />
+              </Section>
             )}
           </div>
 
-          <div className="space-y-1 text-sm text-amber-300 empty:hidden">
-            {held.length > 0 && <p>This player already has {held.map((a) => `${SHORT[a.assigned_title]} ${a.time_slot}`).join(", ")}.</p>}
-            {here ? (
-              <p>One title per player per time. Choose another time.</p>
-            ) : current?.is_locked ? (
-              <p>{nameOf(current)} is locked into this time. Unlock it first.</p>
-            ) : (
-              current && <p>{nameOf(current)} holds this time and will be replaced.</p>
-            )}
+          <div className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain p-4 sm:px-6 [scrollbar-color:#334155_transparent] [scrollbar-width:thin]">
+            <ApplicationFields form={fields} onChange={() => setError(null)} />
+
+            <Section title="Time" hint="Windows already held by this title show the player's name.">
+              <SlotPicker
+                single
+                selected={new Set([slot])}
+                onChange={(next) => {
+                  const [picked] = next;
+                  if (picked) setSlot(picked);
+                  setError(null);
+                }}
+                taken={Object.fromEntries(
+                  TIME_SLOTS.flatMap((time) => {
+                    const holder = holderAt(time, title);
+                    return holder ? [[time, nameOf(holder)]] : [];
+                  }),
+                )}
+              />
+            </Section>
           </div>
 
-          {error && (
-            <p role="alert" className="rounded-lg border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-200">
-              {error}
-            </p>
-          )}
-          {success && (
-            <p role="status" className="rounded-lg border border-emerald-800 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200">
-              {success}
-            </p>
-          )}
+          <div className="shrink-0 space-y-3 border-t border-slate-800 bg-slate-900 p-4 sm:px-6">
+            <div className="space-y-1 text-sm text-amber-300 empty:hidden">
+              {held.length > 0 && <p>This player already has {held.map((a) => `${SHORT[a.assigned_title]} ${a.time_slot}`).join(", ")}.</p>}
+              {here ? (
+                <p>One title per player per time. Choose another time.</p>
+              ) : current?.is_locked ? (
+                <p>{nameOf(current)} is locked into this time. Unlock it first.</p>
+              ) : (
+                current && <p>{nameOf(current)} holds this time and will be replaced.</p>
+              )}
+            </div>
 
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => dialog.current?.close()}>
-              Close
-            </Button>
-            <Button type="submit" disabled={pending || !ready || blocked}>
-              {pending ? "Saving…" : "Create appointment"}
-            </Button>
+            {error && (
+              <p role="alert" className="rounded-lg border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-200">
+                {error}
+              </p>
+            )}
+            {success && (
+              <p role="status" className="rounded-lg border border-emerald-800 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200">
+                {success}
+              </p>
+            )}
+
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={cancel}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={pending || !ready || blocked}>
+                {pending ? "Saving…" : "Create appointment"}
+              </Button>
+            </div>
           </div>
         </form>
       </dialog>
