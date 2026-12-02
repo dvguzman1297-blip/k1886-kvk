@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { deleteRequests, setApplicationStatus } from "./actions";
 import { PlayerPane } from "./player-pane";
-import { SHORT, useStaffActions } from "./shared";
+import { useStaffActions } from "./shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -161,6 +161,16 @@ export function Requests({
       </div>
       {error && <p role="alert" className="mb-2 text-sm text-red-300">{error}</p>}
 
+      {/* Same widths as the row cells below, so the headings sit over their columns. */}
+      <div aria-hidden className="hidden items-center gap-x-3 border-b border-slate-700 pb-1.5 text-xs font-medium tracking-wide text-slate-400 uppercase lg:flex">
+        <span className="size-4 shrink-0" />
+        <span className="w-14 shrink-0">Time</span>
+        <span className="flex-1">Player</span>
+        <span className="w-36">Title</span>
+        <span className="w-48">Status</span>
+        <span className="w-24 text-right">Score</span>
+        <span className="w-52 text-right">Actions</span>
+      </div>
       <ul className="divide-y divide-slate-800">
         {shown.map((a) => {
           const status = statusOf(a);
@@ -170,26 +180,30 @@ export function Requests({
               <input
                 type="checkbox"
                 aria-label={`Select ${a.profiles.in_game_name} at ${a.time_slot}`}
-                className="accent-emerald-400"
+                className="size-4 shrink-0 accent-emerald-400"
                 checked={picked.has(a.id)}
                 onChange={() => toggle(a.id)}
               />
-              <span className="w-14 font-mono text-sm text-amber-200">{a.time_slot}</span>
+              <span className="w-14 shrink-0 font-mono text-sm text-amber-200">{a.time_slot}</span>
               <div className="min-w-0 flex-1 basis-44">
                 <button type="button" title="Show details" className="cursor-pointer text-left font-semibold break-all hover:text-emerald-300" onClick={() => setDetail(a.user_id)}>
                   {a.profiles.in_game_name}
                 </button>
                 <span className="ml-2 text-xs text-slate-500">{tagText(a.profiles.alliance_tag).trim()}</span>
               </div>
-              <span className="flex flex-wrap gap-1.5">
-                <Badge>{SHORT[a.requested_title]}</Badge>
+              <span className="lg:w-36">
+                <Badge>{a.requested_title}</Badge>
+              </span>
+              <span className="lg:w-48">
                 <Badge tone={status === "Approved" ? "green" : status === "Rejected" ? "red" : "amber"}>
-                  {status === "Approved" && appt ? `Assigned ${SHORT[appt.assigned_title]} ${appt.time_slot}` : status}
+                  {status === "Approved" && appt
+                    ? `Assigned${appt.assigned_title !== a.requested_title ? ` ${appt.assigned_title}` : ""}${appt.time_slot !== a.time_slot ? ` ${appt.time_slot}` : ""}`
+                    : status}
                   {appt?.is_locked && " 🔒"}
                 </Badge>
               </span>
               <span className="w-24 text-right font-semibold text-emerald-300 tabular-nums">{formatPoints(rankScore(a))}</span>
-              <span className="flex w-full flex-wrap justify-end gap-2 sm:w-52">
+              <span className="flex w-full flex-wrap justify-end gap-2 lg:w-52">
                 {status === "Rejected" ? (
                   <Button size="sm" variant="outline" disabled={pending} onClick={() => setStatus([a], "pending")}>
                     Restore
