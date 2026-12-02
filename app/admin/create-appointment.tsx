@@ -17,12 +17,15 @@ const NOBODY: PlayerState = { playerId: "", found: null, manual: null };
 /** The "Create appointment" button and its popup, where staff seat someone by Player ID. */
 export function CreateAppointment({
   day,
+  autoAssign,
   applications,
   appointments,
   slot: selectedSlot,
   onCreated,
 }: {
   day: Day;
+  /** Off: nobody is seated, so what staff add here waits as a request. */
+  autoAssign: boolean;
   applications: ApplicationWithProfile[];
   appointments: Appointment[];
   /** The window selected in the Command Center; the form starts there. */
@@ -44,8 +47,8 @@ export function CreateAppointment({
     applications.find((a) => a.id === appointment.application_id)?.profiles.in_game_name ?? "another player";
   const holderAt = (time: string, t: Title) => appointments.find((a) => a.time_slot === time && a.assigned_title === t);
   const chosen = TIME_SLOTS.filter((time) => slots.has(time));
-  const replaced = chosen.flatMap((time) => holderAt(time, title) ?? []);
-  const locked = replaced.filter((a) => a.is_locked);
+  // Windows someone else holds are not taken from them: the player is added as a request there instead.
+  const taken = chosen.flatMap((time) => holderAt(time, title) ?? []);
   // The same person may have applied from more than one device.
   const theirs = new Set(applications.filter((a) => a.profiles.player_id === player.playerId).map((a) => a.user_id));
   const held = appointments.filter((a) => theirs.has(a.user_id));
@@ -53,7 +56,7 @@ export function CreateAppointment({
 
   const name = player.found?.name ?? player.manual?.inGameName.trim() ?? "";
   const ready = Boolean(player.found) || (Boolean(name) && Number(player.manual?.tcLevel) >= 1);
-  const blocked = chosen.length === 0 || clashes.length > 0 || locked.length > 0;
+  const blocked = chosen.length === 0 || clashes.length > 0;
 
   function open() {
     setPlayer(NOBODY);
@@ -78,12 +81,6 @@ export function CreateAppointment({
     if (!ready || blocked || pending) return;
     const missing = fields.missing();
     if (missing) return setError(missing);
-    if (
-      replaced.length &&
-      !window.confirm(`Replace ${replaced.map((a) => `${nameOf(a)} (${a.time_slot})`).join(", ")} with ${name} as ${title}?`)
-    ) {
-      return;
-    }
     setSuccess(null);
     run(async () => {
       const result = await createAppointment({
@@ -92,7 +89,6 @@ export function CreateAppointment({
         day,
         slots: chosen,
         title,
-        replace: replaced.length > 0,
         details: {
           resources: fields.resources,
           ownSpeedupsMins: fields.ownMins,
@@ -108,7 +104,8 @@ export function CreateAppointment({
         dialog.current?.close();
         setPlayer(NOBODY);
         fields.reset();
-        setSuccess(null);
+        // Shown beside the button, since the popup has closed.
+        setSuccess(result.message ?? null);
         onCreated(chosen[0]!);
         router.refresh();
       }
@@ -118,9 +115,16 @@ export function CreateAppointment({
 
   return (
     <>
-      <Button aria-haspopup="dialog" onClick={open}>
-        + Create appointment
-      </Button>
+      <div className="flex flex-col items-end gap-2">
+        <Button aria-haspopup="dialog" onClick={open}>
+          + Create appointment
+        </Button>
+        {success && (
+          <p role="status" className="max-w-md rounded-lg border border-amber-800 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">
+            {success}
+          </p>
+        )}
+      </div>
 
       <dialog
         ref={dialog}
@@ -198,11 +202,17 @@ export function CreateAppointment({
               {held.length > 0 && <p>This player already has {held.map((a) => `${SHORT[a.assigned_title]} ${a.time_slot}`).join(", ")}.</p>}
               {clashes.length > 0 ? (
                 <p>One title per player per time. Deselect {clashes.map((a) => a.time_slot).join(", ")}.</p>
-              ) : locked.length > 0 ? (
-                <p>{locked.map((a) => `${nameOf(a)} (${a.time_slot})`).join(", ")} locked. Unlock first, or deselect.</p>
+              ) : !autoAssign ? (
+                <p>
+                  Automatic assignment is off, so this is saved as a waiting request and no name shows on the schedule. {name || "The player"}{" "}
+                  is seated when you run automatic assignment.
+                </p>
               ) : (
-                replaced.length > 0 && (
-                  <p>{replaced.map((a) => `${nameOf(a)} (${a.time_slot})`).join(", ")} will be replaced.</p>
+                taken.length > 0 && (
+                  <p>
+                    {taken.map((a) => `${nameOf(a)} (${a.time_slot})`).join(", ")} already hold{taken.length === 1 ? "s" : ""} their
+                    time. {name || "This player"} is added as a request there, and automatic assignment decides later.
+                  </p>
                 )
               )}
             </div>
@@ -212,18 +222,12 @@ export function CreateAppointment({
                 {error}
               </p>
             )}
-            {success && (
-              <p role="status" className="rounded-lg border border-emerald-800 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200">
-                {success}
-              </p>
-            )}
-
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={cancel}>
                 Cancel
               </Button>
               <Button type="submit" disabled={pending || !ready || blocked}>
-                {pending ? "Saving…" : chosen.length > 1 ? `Create ${chosen.length} appointments` : "Create appointment"}
+                {pending ? "Saving…" : chosen.length > 1 ? `${autoAssign ? "Create" : "Add"} ${chosen.length} ${autoAssign ? "appointments" : "requests"}` : autoAssign ? "Create appointment" : "Add as waiting request"}
               </Button>
             </div>
           </div>

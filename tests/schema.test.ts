@@ -330,15 +330,28 @@ describe("manager scheduling", () => {
         await db.exec("reset role");
       }
     };
-    const version = async () => (await service<{ v: string }>(`select "kvk-1886".schedule_version(4) as v`)).rows[0].v;
-    const apply = async (plan: object[], v: string) =>
-      (await service<{ ok: boolean }>(`select "kvk-1886".apply_auto_schedule(4, $1::jsonb, $2) as ok`, [JSON.stringify(plan), v])).rows[0].ok;
+    const version = async () => (await service<{ v: string }>(`select "kvk-1886".schedule_version(2) as v`)).rows[0].v;
+    const apply = async (plan: object[], v: string, force = false) =>
+      (await service<{ ok: boolean }>(`select "kvk-1886".apply_auto_schedule(2, $1::jsonb, $2, $3) as ok`, [JSON.stringify(plan), v, force])).rows[0].ok;
     const sources = async () =>
-      (await db.query<{ time_slot: string; source: string }>(`select time_slot, source from "kvk-1886".appointments_schedule where day_number = 4 order by time_slot, assigned_title`)).rows;
+      (await db.query<{ time_slot: string; source: string }>(`select time_slot, source from "kvk-1886".appointments_schedule where day_number = 2 order by time_slot, assigned_title`)).rows;
 
-    await submit(MOJ, 4, "Chief Minister", ["13:00"], { speedups_mins: 10 });
-    const mine = await appId(MOJ, 4, "13:00");
+    await submit(MOJ, 2, "Chief Minister", ["13:00"], { speedups_mins: 10 });
+    const mine = await appId(MOJ, 2, "13:00");
     const before = await sources();
+
+    // Automatic assignment starts off: nobody is seated unless staff press "Run" (force).
+    expect((await db.query(`select 1 from "kvk-1886".day_settings where auto_assign`)).rows).toHaveLength(0);
+    const plan = [{ application_id: mine, time_slot: "13:00", assigned_title: "Chief Minister" }];
+    expect(await apply(plan, await version())).toBe(false);
+    expect(await sources()).toEqual(before);
+    expect(await apply(plan, await version(), true)).toBe(true); // a one-off run
+    expect(await sources()).toEqual([...before, { time_slot: "13:00", source: "auto" }]);
+    expect((await db.query(`select 1 from "kvk-1886".day_settings where auto_assign`)).rows).toHaveLength(0);
+    expect(await apply([], await version(), true)).toBe(true);
+    expect(await sources()).toEqual(before);
+
+    await as(MOJ, `update "kvk-1886".day_settings set auto_assign = true where day_number = 2`);
     expect(await apply([{ application_id: mine, time_slot: "13:00", assigned_title: "Chief Minister" }], "stale")).toBe(false);
     expect(await sources()).toEqual(before);
 
@@ -351,14 +364,27 @@ describe("manager scheduling", () => {
     expect(await sources()).toEqual(before);
     expect(await statusOf(mine)).toBe("pending");
 
+    // Appointments made by hand are re-planned too, whoever made them: only a lock keeps one in place.
+    await assign(MOJ, mine, "13:00");
+    expect(await sources()).toEqual([...before, { time_slot: "13:00", source: "manual" }]);
+    expect(await apply([], await version())).toBe(true);
+    expect(await sources()).toEqual(before);
+    await assign(MOJ, mine, "13:00");
+    await as(MOJ, `update "kvk-1886".appointments_schedule set is_locked = true where application_id = $1`, [mine]);
+    expect(await apply([], await version())).toBe(true);
+    expect(await sources()).toEqual([...before, { time_slot: "13:00", source: "manual" }]);
+    await as(MOJ, `update "kvk-1886".appointments_schedule set is_locked = false where application_id = $1`, [mine]);
+    expect(await apply([], await version())).toBe(true);
+    expect(await sources()).toEqual(before);
+
     // Frozen days are never changed, and only managers can freeze.
-    await as(ALICE, `update "kvk-1886".day_settings set auto_assign = false where day_number = 4`);
-    expect((await db.query(`select 1 from "kvk-1886".day_settings where not auto_assign`)).rows).toHaveLength(0);
-    await as(MOJ, `update "kvk-1886".day_settings set auto_assign = false where day_number = 4`);
+    await as(ALICE, `update "kvk-1886".day_settings set auto_assign = false where day_number = 2`);
+    expect((await db.query(`select 1 from "kvk-1886".day_settings where day_number = 2 and not auto_assign`)).rows).toHaveLength(0);
+    await as(MOJ, `update "kvk-1886".day_settings set auto_assign = false where day_number = 2`);
     expect(await apply([], await version())).toBe(false);
-    await as(MOJ, `update "kvk-1886".day_settings set auto_assign = true where day_number = 4`);
+    await as(MOJ, `update "kvk-1886".day_settings set auto_assign = true where day_number = 2`);
     await expect(as(ALICE, `select "kvk-1886".apply_auto_schedule(4, '[]'::jsonb, 'x')`)).rejects.toThrow(/permission denied/);
-    await as(MOJ, `delete from "kvk-1886".prep_applications where user_id = $1 and day_number = 4`, [MOJ]);
+    await as(MOJ, `delete from "kvk-1886".prep_applications where user_id = $1 and day_number = 2`, [MOJ]);
   });
 
   it("protects locked appointments until unlocked", async () => {

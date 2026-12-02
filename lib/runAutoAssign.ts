@@ -8,10 +8,10 @@ const PAGE_SIZE = 1000;
 
 /**
  * Re-plans one day and saves it. Server only (service role). Does nothing when staff have switched
- * automatic assignment off. Returns an error message instead of throwing, so a submission that
+ * automatic assignment off, unless `force` is set (staff pressing "Run"). Returns an error message instead of throwing, so a submission that
  * already succeeded is never reported as failed.
  */
-export async function runAutoAssign(day: number): Promise<string | null> {
+export async function runAutoAssign(day: number, { force = false }: { force?: boolean } = {}): Promise<string | null> {
   if (titlesForDay(day).length === 0) return null;
   const admin = createAdminClient();
   if (!admin) return "SUPABASE_SERVICE_ROLE_KEY is missing";
@@ -20,7 +20,8 @@ export async function runAutoAssign(day: number): Promise<string | null> {
   for (let attempt = 0; attempt < 3; attempt++) {
     const setting = await admin.from("day_settings").select("auto_assign").eq("day_number", day).maybeSingle();
     if (setting.error) return report(setting.error.message);
-    if (setting.data && !setting.data.auto_assign) return null;
+    // Off is the default: a missing setting counts as off.
+    if (!force && !setting.data?.auto_assign) return null;
 
     const version = await admin.rpc("schedule_version", { p_day: day });
     if (version.error) return report(version.error.message);
@@ -50,19 +51,21 @@ export async function runAutoAssign(day: number): Promise<string | null> {
     // Slots that have started keep whoever holds them.
     const openFrom = startedSlots(day, Date.now());
     const started = new Set<string>(TIME_SLOTS.slice(0, openFrom));
-    const kept = appointments.data.filter((a) => !a.is_locked && a.source === "auto" && started.has(a.time_slot));
+    // Every unlocked appointment is re-planned, whoever made it; only a lock (or a started slot) pins one.
+    const kept = appointments.data.filter((a) => !a.is_locked && started.has(a.time_slot));
     const fixed: Fixed[] = appointments.data
-      .filter((a) => a.is_locked || a.source === "manual" || started.has(a.time_slot))
+      .filter((a) => a.is_locked || started.has(a.time_slot))
       .map((a) => ({ player: playerOf.get(a.user_id) ?? a.user_id, time_slot: a.time_slot, assigned_title: a.assigned_title }));
 
     const saved = await admin.rpc("apply_auto_schedule", {
       p_day: day,
       p_plan: [
         ...planAssignments(day, requests, fixed, openFrom),
-        // The save replaces all unlocked automatic rows, so started ones are written back.
+        // The save replaces all unlocked rows, so started ones are written back.
         ...kept.map(({ application_id, time_slot, assigned_title }) => ({ application_id, time_slot, assigned_title })),
       ],
       p_version: version.data,
+      p_force: force,
     });
     if (saved.error) return report(saved.error.message);
     if (saved.data === true) return null;

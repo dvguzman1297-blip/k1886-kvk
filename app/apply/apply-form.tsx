@@ -5,6 +5,7 @@ import { submitApplication } from "./actions";
 import { ApplicationFields, Choice, Section, useApplicationFields } from "./application-fields";
 import { EMPTY_MANUAL, PlayerCard, manualDetails, type PlayerState } from "./player-card";
 import { SlotPicker } from "./slot-picker";
+import { ScheduleDisclaimer } from "@/components/schedule-disclaimer";
 import { Button } from "@/components/ui/button";
 import { formatPoints } from "@/lib/calculator";
 import { rankScore } from "@/lib/matching";
@@ -223,6 +224,7 @@ export function ApplyForm({
             <p className="max-w-xs text-sm font-medium text-emerald-300">
               If you qualify for an appointment, you&apos;ll be notified in game.
             </p>
+            <ScheduleDisclaimer compact className="max-w-sm text-left" />
             <div className="mt-2 flex flex-wrap justify-center gap-2">
               <Button
                 variant="outline"
@@ -303,6 +305,7 @@ export function ApplyForm({
                     {slotRanges([...slots]).join(", ")} UTC
                   </p>
                 )}
+                <ScheduleDisclaimer compact className="mt-3" />
               </Section>
             </div>
           </>

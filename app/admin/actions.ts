@@ -18,7 +18,7 @@ import { VERIFICATION_BUCKET } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { TITLES, isTitleAllowed, type Title } from "@/lib/titles";
 
-export type ActionResult = { ok: true } | { ok: false; error: string };
+export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
 /** RLS enforces permissions in the database; this just gives a clear message early. */
 async function managerClient() {
@@ -72,8 +72,6 @@ export interface NewAppointment {
   /** One appointment is made per window. */
   slots: string[];
   title: Title;
-  /** Replace whoever holds a chosen window (locked ones are never replaced). */
-  replace: boolean;
   /** What the public application form asks for; omitted, the request has no resources. */
   details?: AppointmentDetails;
 }
@@ -81,6 +79,9 @@ export interface NewAppointment {
 /**
  * Staff seat someone by Player ID, whether or not that person has applied. The player and a request
  * with no resources are saved as needed, then assigned like any other application, once per window.
+ * A window someone else already holds is never taken from them: the player is added as a request
+ * for it instead, and automatic assignment decides later. While automatic assignment is off nobody
+ * is seated at all: every time becomes a waiting request until it is run.
  */
 export async function createAppointment(input: NewAppointment): Promise<ActionResult> {
   const { playerId, day, title } = input;
@@ -101,7 +102,11 @@ export async function createAppointment(input: NewAppointment): Promise<ActionRe
 
   const { userId } = player;
   const columnValues = columns.columns;
-  /** Seats the player in one window. */
+  const setting = await admin.from("day_settings").select("auto_assign").eq("day_number", day).maybeSingle();
+  if (setting.error) return { ok: false, error: publicError(setting.error) };
+  const autoOn = Boolean(setting.data?.auto_assign);
+  const queued: string[] = [];
+  /** Seats the player in one window, or queues a request when someone else holds it. */
   const seat = async (slot: string): Promise<ActionResult> => {
     const existing = await admin
       .from("prep_applications")
@@ -140,12 +145,31 @@ export async function createAppointment(input: NewAppointment): Promise<ActionRe
       applicationId = added.data.id;
     }
 
+    // Off: keep everything as a waiting request, so names stay hidden until automatic assignment runs.
+    if (!autoOn) {
+      queued.push(slot);
+      return { ok: true };
+    }
+
+    const holder = await admin
+      .from("appointments_schedule")
+      .select("application_id")
+      .eq("day_number", day)
+      .eq("time_slot", slot)
+      .eq("assigned_title", title)
+      .maybeSingle();
+    if (holder.error) return finish(holder.error);
+    if (holder.data && holder.data.application_id !== applicationId) {
+      queued.push(slot);
+      return { ok: true };
+    }
+
     // As the staff member, so the appointment and the audit log carry their name.
     const { error } = await supabase.rpc("assign_appointment", {
       p_application: applicationId,
       p_slot: slot,
       p_title: title,
-      p_replace: Boolean(input.replace),
+      p_replace: false,
     });
     if (error) {
       // Leave nothing behind that automatic assignment could seat elsewhere.
@@ -169,7 +193,16 @@ export async function createAppointment(input: NewAppointment): Promise<ActionRe
       done.push(slot);
     }
     await runAutoAssign(day);
-    return { ok: true };
+    return {
+      ok: true,
+      message: !autoOn
+        ? `${slots.join(", ")} UTC ${slots.length === 1 ? "was" : "were"} added as waiting ${slots.length === 1 ? "request" : "requests"}. ${
+            slots.length === 1 ? "It is" : "They are"
+          } seated when automatic assignment runs.`
+        : queued.length
+        ? `${queued.join(", ")} UTC ${queued.length === 1 ? "is" : "are"} already taken, so ${queued.length === 1 ? "it was" : "they were"} added as ${queued.length === 1 ? "a request" : "requests"}. Automatic assignment will decide.`
+        : undefined,
+    };
   });
 }
 
@@ -324,7 +357,8 @@ export async function deleteApplication(userId: string, day: number): Promise<Ac
 export async function runAutoAssignNow(day: number): Promise<ActionResult> {
   if (!(await managerClient())) return DENIED;
   return announcingChanges(day, async () => {
-    const message = await runAutoAssign(day);
+    // A one-off run: works while automatic assignment is off, and leaves it off.
+    const message = await runAutoAssign(day, { force: true });
     if (!message) await logAction("Ran automatic assignment", `Day ${day}`);
     return finish(message ? { message } : null);
   });

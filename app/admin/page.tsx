@@ -66,7 +66,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         day={day}
         applications={applications}
         appointments={appointments}
-        autoAssign={setting.data?.auto_assign ?? true}
+        autoAssign={setting.data?.auto_assign ?? false}
         messages={discordMessages(day, pings)}
         canPost={Boolean(process.env.DISCORD_WEBHOOK_URL)}
       />

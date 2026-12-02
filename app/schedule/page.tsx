@@ -1,5 +1,6 @@
 import { ActiveAppointment } from "@/components/active-appointment";
 import { AutoRefresh } from "@/components/auto-refresh";
+import { ScheduleDisclaimer } from "@/components/schedule-disclaimer";
 import { SetupNotice } from "@/components/setup-notice";
 import { Timetable } from "@/components/timetable";
 import { getViewer } from "@/lib/auth";
@@ -14,15 +15,12 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
 
   let entries: ScheduleEntry[] = [];
   let waiting: Record<number, number> | null = null;
-  let frozen: number[] = [];
   if (isSupabaseConfigured) {
     const supabase = await createClient();
-    const [schedule, queue, settings] = await Promise.all([
+    const [schedule, queue] = await Promise.all([
       supabase.rpc("get_public_schedule"),
       supabase.rpc("get_public_waiting"),
-      supabase.from("day_settings").select("day_number, auto_assign"),
     ]);
-    frozen = (settings.data ?? []).filter((d) => !d.auto_assign).map((d) => d.day_number as number);
     if (schedule.error) throw new Error(schedule.error.message);
     entries = schedule.data as ScheduleEntry[];
     if (isManager) {
@@ -49,11 +47,11 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
         <p className="text-sm text-slate-400">Kingdom of Power · KvK Prep Phase · refreshes every 30 seconds</p>
       </header>
       {!isSupabaseConfigured && <SetupNotice />}
+      <ScheduleDisclaimer />
       <ActiveAppointment entries={entries} />
       <Timetable
         entries={entries}
         waiting={waiting}
-        frozenDays={frozen}
         initialDay={day}
         applicant={{ profile, isGuest: !user || Boolean(user.is_anonymous), enabled: isSupabaseConfigured }}
       />

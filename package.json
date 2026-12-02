@@ -8,6 +8,8 @@
     "build": "next build",
     "start": "next start",
     "power": "node --env-file=.env.local scripts/power-snapshot.mjs",
+    "backup": "node --env-file=.env.local scripts/backup.mjs",
+    "restore": "node --env-file=.env.local scripts/restore.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run"
   },

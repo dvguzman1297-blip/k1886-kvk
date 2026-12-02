@@ -223,11 +223,14 @@ alter table "kvk-1886".appointments_schedule
 alter table "kvk-1886".appointments_schedule
   add constraint appt_source_check check (source in ('auto', 'manual'));
 
--- Staff can freeze a day's schedule by switching automatic assignment off.
+-- Automatic assignment is OFF until staff switch it on or press "Run", so early applicants cannot
+-- take windows that higher scorers (who may apply later) need.
 create table if not exists "kvk-1886".day_settings (
   day_number  integer primary key check (day_number between 1 and 5),
-  auto_assign boolean not null default true
+  auto_assign boolean not null default false
 );
+-- Existing databases: new rows start off. Rows already there keep whatever staff chose.
+alter table "kvk-1886".day_settings alter column auto_assign set default false;
 insert into "kvk-1886".day_settings (day_number)
   select generate_series(1, 5)
   on conflict do nothing;
@@ -759,13 +762,16 @@ as $$
                 from "kvk-1886".appointments_schedule s
                where s.day_number = p_day and (s.is_locked or s.source = 'manual')), '')
     || '|' ||
-    coalesce((select d.auto_assign::text from "kvk-1886".day_settings d where d.day_number = p_day), 'true')
+    coalesce((select d.auto_assign::text from "kvk-1886".day_settings d where d.day_number = p_day), 'false')
   )
 $$;
 
--- Atomically replaces a day's unlocked automatic appointments with a new plan.
--- Returns false, changing nothing, if the inputs changed since the plan was made.
-create or replace function "kvk-1886".apply_auto_schedule(p_day integer, p_plan jsonb, p_version text)
+-- Atomically replaces ALL of a day's unlocked appointments (whoever made them) with a new plan.
+-- Only a 🔒 lock keeps an appointment where it is.
+-- Returns false, changing nothing, if the inputs changed since the plan was made, or if automatic
+-- assignment is off and staff have not asked for a one-off run (p_force).
+drop function if exists "kvk-1886".apply_auto_schedule(integer, jsonb, text);
+create or replace function "kvk-1886".apply_auto_schedule(p_day integer, p_plan jsonb, p_version text, p_force boolean default false)
 returns boolean
 language plpgsql
 security invoker
@@ -774,12 +780,12 @@ as $$
 begin
   perform pg_advisory_xact_lock(hashtext('kvk-1886 schedule'), p_day);
   if "kvk-1886".schedule_version(p_day) <> p_version
-     or not coalesce((select d.auto_assign from "kvk-1886".day_settings d where d.day_number = p_day), true) then
+     or (not p_force and not coalesce((select d.auto_assign from "kvk-1886".day_settings d where d.day_number = p_day), false)) then
     return false;
   end if;
 
   delete from "kvk-1886".appointments_schedule
-   where day_number = p_day and source = 'auto' and not is_locked;
+   where day_number = p_day and not is_locked;
 
   insert into "kvk-1886".appointments_schedule
     (application_id, user_id, day_number, time_slot, assigned_title, source)

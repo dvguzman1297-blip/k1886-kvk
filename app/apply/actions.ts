@@ -158,7 +158,7 @@ export async function submitApplication(input: ApplicationInput): Promise<Submit
   const resources = resourcesForDay(input.day, { ...input.resources, speedups_mins: speedups.speedups_mins });
   const { written, error } = await announcingChanges(input.day, async () => {
     // Let a player change an automatically assigned application: release it, then re-plan below.
-    // (Frozen days, locked slots and staff assignments are left alone.)
+    // (Days with automatic assignment off, locked slots and staff assignments are left alone.)
     const setting = await admin.from("day_settings").select("auto_assign").eq("day_number", input.day).maybeSingle();
     const openFrom = startedSlots(input.day, Date.now());
     if (setting.data?.auto_assign && openFrom < TIME_SLOTS.length) {

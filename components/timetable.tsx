@@ -33,8 +33,6 @@ interface Props {
   waiting: Record<number, number> | null;
   initialDay: Day;
   applicant: Applicant;
-  /** Days whose schedule staff have frozen. */
-  frozenDays: number[];
 }
 
 const subscribe = () => () => {};
@@ -45,7 +43,7 @@ const useUtcOffset = () =>
     () => null,
   );
 
-export function Timetable({ entries, waiting, initialDay, applicant, frozenDays }: Props) {
+export function Timetable({ entries, waiting, initialDay, applicant }: Props) {
   const [day, setDay] = useState<Day>(() => parseOpenDay(initialDay));
   const [chosenTitle, setTitle] = useState<Title>("Chief Minister");
   const [query, setQuery] = useState("");
@@ -65,13 +63,10 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
   const hasSpeedups = DAY_RESOURCES[day].speedups.length > 0;
   const metrics = scheduleMetrics(day, entries);
   const today = entries.filter((e) => e.day_number === day);
-  const frozen = frozenDays.includes(day);
   const locked = today.filter((e) => e.is_locked).length;
-  // Final when the MOJ froze the day, or every position given out so far is locked.
+  // Final when every position given out so far is locked.
   const status =
-    frozen
-      ? { final: true, head: "Positions are finalised", text: "The MOJ has finalised this schedule." }
-      : today.length === 0
+    today.length === 0
         ? { final: false, head: "Positions are not locked yet", text: "Nobody is assigned yet." }
         : locked === today.length
           ? { final: true, head: "All assigned positions are locked 🔒", text: "These times will not move automatically. Open times can still be filled." }
@@ -251,8 +246,8 @@ export function Timetable({ entries, waiting, initialDay, applicant, frozenDays 
                             <span className="text-slate-400">{tagText(entry.alliance_tag)}</span>
                             {entry.in_game_name}
                           </button>
-                          <Badge tone={entry.is_locked || frozen ? "green" : "amber"} className="ml-2 align-middle">
-                            {entry.is_locked ? "🔒 Locked" : frozen ? "Final" : "Tentative"}
+                          <Badge tone={entry.is_locked ? "green" : "amber"} className="ml-2 align-middle">
+                            {entry.is_locked ? "🔒 Locked" : "Tentative"}
                           </Badge>
                           <p className={cn("text-xs text-slate-500", !listed && "md:hidden")}>
                             {[tcText(entry), summarizeItems(entry, 3)].filter(Boolean).join(" · ")}

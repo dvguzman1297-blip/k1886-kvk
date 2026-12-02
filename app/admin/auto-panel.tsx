@@ -26,20 +26,28 @@ export function AutoPanel({ day, enabled }: { day: number; enabled: boolean }) {
     <Card>
       <div className="flex flex-wrap items-center gap-3">
         <CardTitle className="mb-0">Automatic assignment</CardTitle>
-        <Badge tone={enabled ? "green" : "amber"}>{enabled ? "On" : "Frozen"}</Badge>
+        <Badge tone={enabled ? "green" : "amber"}>{enabled ? "On" : "Off"}</Badge>
         <div className="ml-auto flex gap-2">
-          <Button size="sm" disabled={pending || !enabled} onClick={() => run(() => runAutoAssignNow(day))}>
-            Run now
+          <Button
+            size="sm"
+            disabled={pending}
+            onClick={() => {
+              if (enabled || window.confirm("Re-plan the whole day now, highest score first? Every appointment that is not locked can move, including ones made by hand. Automatic assignment stays off afterwards.")) {
+                run(() => runAutoAssignNow(day));
+              }
+            }}
+          >
+            Run automatic assignment
           </Button>
           <Button size="sm" variant="outline" disabled={pending} onClick={() => run(() => setAutoAssign(day, !enabled))}>
-            {enabled ? "Freeze schedule" : "Turn automatic back on"}
+            {enabled ? "Turn off automatic assignment" : "Turn on automatic assignment"}
           </Button>
         </div>
       </div>
       <p className="mt-2 text-sm text-slate-400">
         {enabled
-          ? "Highest points are seated first, one slot per player, at the times they chose. If those are all taken by higher scores, the player is pushed to a later slot, moving lower scorers along. Times can move with each application; your own assignments, locked slots and started slots never do."
-          : "Nothing changes on its own. New applicants wait until you assign them or turn automatic assignment back on."}
+          ? "Highest points are seated first, one slot per player, at the times they chose. If those are all taken by higher scores, the player is pushed to a later slot, moving lower scorers along. Times can move with each application; only locked slots and started slots stay put. Appointments made by hand are planned too, so lock the ones you want to keep."
+          : "Off: nobody is seated on their own, so early applicants cannot take a window a higher score needs. Applicants wait until you press Run automatic assignment (a one-off run that stays off) or turn it on."}
       </p>
       <p className="mt-1 text-xs text-slate-500">To keep a player out, use Reject: a removed player can be seated again.</p>
       {error && (

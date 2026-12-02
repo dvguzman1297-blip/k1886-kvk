@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AutoPanel } from "./auto-panel";
+import { AutoToggle } from "./auto-toggle";
 import { CreateAppointment } from "./create-appointment";
 import { DiscordPanel } from "./discord-panel";
 import { Requests } from "./requests";
@@ -51,7 +52,7 @@ export function CommandCenter({
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <CreateAppointment key={day} day={day} applications={applications} appointments={appointments} slot={slot} onCreated={setSlot} />
+        <CreateAppointment key={day} day={day} autoAssign={autoAssign} applications={applications} appointments={appointments} slot={slot} onCreated={setSlot} />
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -76,13 +77,14 @@ export function CommandCenter({
           <span className="block text-xs text-slate-400">Automatic assignment</span>
           <span className="flex items-center gap-2 text-2xl font-bold text-slate-100">
             <span className={autoAssign ? "dot-green" : "dot-amber"} aria-hidden />
-            {autoAssign ? "On" : "Frozen"}
+            {autoAssign ? "On" : "Off"}
           </span>
           <span className="block text-xs text-slate-500">Change in Tools</span>
         </button>
       </div>
 
-      <div role="tablist" aria-label="Command Center sections" className="flex gap-1 border-b border-slate-800">
+      <div className="flex flex-wrap items-end gap-x-4 border-b border-slate-800">
+      <div role="tablist" aria-label="Command Center sections" className="flex gap-1">
         {TABS.map((t) => (
           <button
             key={t}
@@ -102,6 +104,8 @@ export function CommandCenter({
             {t === "Players" && <span className="ml-1.5 text-xs text-slate-500">{players.size}</span>}
           </button>
         ))}
+      </div>
+        <AutoToggle key={day} day={day} enabled={autoAssign} />
       </div>
 
       {/* Panels stay mounted, so switching tabs keeps filters and open lists. */}
